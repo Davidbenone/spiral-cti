@@ -13,9 +13,9 @@ Created by David Lima (@Davidbenone).
 <details>
 <summary>Windows</summary>
 
-![Research overview on Windows with the assessments of approved indicators from a public investigation](docs/screenshots/windows-research.webp)
+![Research overview on Windows showing approved indicator assessments for three investigations](docs/screenshots/windows-research.webp)
 
-*Research overview of a public smishing investigation.*
+*Research overview of smishing and callback phishing investigations.*
 
 ![Aurora Rules on Windows showing Sigma YAML and YARA source for an approved domain](docs/screenshots/windows-aurora-rules.webp)
 
@@ -29,6 +29,10 @@ Created by David Lima (@Davidbenone).
 ![SPIRAL Globe on Kali showing cached cyber news and geographic references](docs/screenshots/kali-globe.webp)
 
 *Globe on Kali Linux.*
+
+![Research overview on Kali Linux showing approved indicator assessments for three investigations](docs/screenshots/kali-research.webp)
+
+*Research overview of smishing and callback phishing investigations on Kali Linux.*
 
 ![Aurora Rules on Kali showing generated Sigma YAML and YARA source](docs/screenshots/kali-aurora-rules.webp)
 
