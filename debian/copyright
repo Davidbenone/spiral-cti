@@ -1,0 +1,23 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Spiral CTI - Community
+Source: https://github.com/Davidbenone/spiral-cti
+Comment: This file documents the upstream and packaging files. The Go
+ dependency licensing inventory for the built executable needs review before
+ a distribution submission. Upstream third-party notices are installed with
+ the package documentation.
+
+Files: *
+Copyright: 2026 David Lima
+License: Apache-2.0
+
+Files: third-party/*
+Copyright: The respective upstream authors
+License: See-notices
+
+License: Apache-2.0
+ On Debian systems, the Apache License, Version 2.0 is available in
+ /usr/share/common-licenses/Apache-2.0.
+
+License: See-notices
+ See the corresponding notices installed under
+ /usr/share/doc/spiral-cti/third-party/.

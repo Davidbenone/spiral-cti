@@ -1,0 +1,47 @@
+#!/usr/bin/make -f
+
+GO ?= $(or $(wildcard /usr/lib/go-1.27/bin/go),go)
+package := debian/spiral-cti
+version := $(shell dpkg-parsechangelog --show-field Version)
+architecture := $(shell dpkg-architecture -qDEB_HOST_ARCH)
+
+export CGO_ENABLED := 0
+export GOTOOLCHAIN := local
+export GOPROXY := off
+export GOSUMDB := off
+export GOENV := off
+export GOWORK := off
+export SOURCE_DATE_EPOCH ?= $(shell dpkg-parsechangelog --show-field Timestamp)
+
+.PHONY: build build-arch build-indep binary binary-arch binary-indep clean
+
+build: build-arch build-indep
+
+build-arch:
+	$(GO) build -mod=readonly -trimpath -buildvcs=false -o debian/spiral-linux-amd64 .
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	$(GO) test -mod=readonly -trimpath -buildvcs=false ./...
+endif
+
+build-indep:
+
+binary: binary-arch binary-indep
+
+binary-arch: build-arch
+	install -Dm755 debian/spiral-linux-amd64 $(package)/usr/lib/spiral-cti/spiral-linux-amd64
+	install -Dm755 debian/Spiral $(package)/usr/bin/Spiral
+	install -Dm644 debian/spiral-cti.desktop $(package)/usr/share/applications/spiral-cti.desktop
+	install -d $(package)/usr/share/spiral-cti $(package)/usr/share/doc/spiral-cti $(package)/DEBIAN
+	cp -r config rules examples $(package)/usr/share/spiral-cti/
+	cp -r docs third-party $(package)/usr/share/doc/spiral-cti/
+	install -m644 NOTICE debian/copyright debian/README.Debian $(package)/usr/share/doc/spiral-cti/
+	gzip -9n < debian/changelog > $(package)/usr/share/doc/spiral-cti/changelog.Debian.gz
+	cd $(package) && find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums
+	dpkg-gencontrol -P$(package)
+	find $(package) -exec touch -h -d "@$(SOURCE_DATE_EPOCH)" {} +
+	dpkg-deb --root-owner-group --build $(package) ../spiral-cti_$(version)_$(architecture).deb
+
+binary-indep:
+
+clean:
+	rm -rf debian/spiral-cti debian/spiral-linux-amd64 debian/files

@@ -1,0 +1,50 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+
+if [[ "${1:-}" == uninstall ]]; then
+    if [[ $# == 2 && ( "$2" == --help || "$2" == -h ) ]]; then
+        printf '%s\n' 'Usage: Spiral uninstall' \
+            'Removes the Kali package through APT and keeps your SPIRAL user data.'
+        exit 0
+    fi
+    if [[ $# != 1 ]]; then
+        printf '%s\n' 'Usage: Spiral uninstall' >&2
+        exit 2
+    fi
+    if [[ ! -t 0 ]]; then
+        printf '%s\n' 'Run Spiral uninstall in an interactive terminal to confirm removal.' >&2
+        exit 2
+    fi
+
+    printf '%s\n' 'APT will ask you to confirm removal. Your SPIRAL user data will be kept.'
+    if (( EUID == 0 )); then
+        exec apt -o APT::Get::Assume-Yes=false remove spiral-cti
+    fi
+    exec sudo apt -o APT::Get::Assume-Yes=false remove spiral-cti
+fi
+
+prefix="$(cd -- "$(dirname -- "$0")/.." && pwd -P)"
+app="$prefix/lib/spiral-cti"
+assets="$prefix/share/spiral-cti"
+data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
+if [[ "$data_dir" != /* ]]; then
+    data_dir="$HOME/.local/share"
+fi
+state="$data_dir/spiral"
+
+mkdir -p -- "$state/data" "$state/research" "$state/config" "$state/rules"
+if [[ ! -e "$state/config/news_sources.json" ]]; then
+    cp -n -- "$assets/config/news_sources.json" "$state/config/news_sources.json"
+fi
+for sample in example.yml example.yar; do
+    if [[ ! -e "$state/rules/$sample" ]]; then
+        cp -n -- "$assets/rules/$sample" "$state/rules/$sample"
+    fi
+done
+if [[ ! -e "$state/examples" && ! -L "$state/examples" ]]; then
+    ln -s -- "$assets/examples" "$state/examples" 2>/dev/null || [[ -L "$state/examples" ]]
+fi
+
+cd -- "$state"
+exec "$app/spiral-linux-amd64" "$@"

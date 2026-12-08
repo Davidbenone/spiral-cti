@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Spiral
+Comment=Research and cyber threat intelligence
+Exec=/usr/bin/Spiral
+TryExec=/usr/bin/Spiral
+Terminal=true
+Categories=System;Security;

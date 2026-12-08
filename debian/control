@@ -1,0 +1,16 @@
+Source: spiral-cti
+Section: utils
+Priority: optional
+Maintainer: David Lima <102266658+Davidbenone@users.noreply.github.com>
+Build-Depends: golang-1.27-go (>= 1.27.4)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/Davidbenone/spiral-cti
+
+Package: spiral-cti
+Architecture: amd64
+Depends: bash
+Description: command-line toolkit for cyber threat intelligence
+ Spiral CTI Community manages local investigations, evaluates indicators
+ and displays threat news from RSS feeds. It generates Sigma and YARA
+ rules from approved indicators.

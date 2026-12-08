@@ -1,0 +1,6 @@
+spiral-cti (0.9.2-7~kali1) UNRELEASED; urgency=medium
+
+  * Build the Community application from its Go source.
+  * Install the launcher, desktop entry, examples and documentation.
+
+ -- David Lima <102266658+Davidbenone@users.noreply.github.com>  Tue, 08 Dec 2026 12:00:00 +0000
