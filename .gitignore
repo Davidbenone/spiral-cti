@@ -1,0 +1,23 @@
+# Local private intelligence and encrypted credentials
+/data/
+/research/
+/rules/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.enc
+*.enc.lock
+.vault-*.tmp
+.env
+.env.*
+*.pem
+*.key
+*.exe
+/spiral
+*.db.*
+*.sqlite*
+*.log
+*.bak
+*.zip
+/backups/

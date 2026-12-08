@@ -1,0 +1,159 @@
+CORE|help|help [command]|List commands or show module help|help|None|None
+CORE|man|man [command]|Read detailed command documentation; use man search <term> to search|man|None|None
+CORE|about|about|Display project information|about|None|None
+CORE|version|version|Display application version|version|None|None
+CORE|clear|clear|Clear the terminal and leave only the prompt (alias cls)|clear|None|None
+CORE|save|save [path]|Save the latest Sigma or YARA rule (alias saved). Confirm to save in rules/ when no path is given|save|Local file|None
+CORE|exit|exit|Close the session (alias quit)|exit|None|None
+CORE|uninstall|Spiral uninstall|Remove the installed Kali package through APT with confirmation|Spiral uninstall|None|None
+DATABASE|db status|db status|Show database status|db status|Read-only|None
+DATABASE|db stats|db stats|Show database statistics|db stats|Read-only|None
+IOC|ioc add|ioc add <value>|Register an indicator|ioc add example.com|Write|None
+IOC|ioc lookup|ioc lookup <value>|Find an exact indicator|ioc lookup example.com|Read-only|None
+IOC|ioc search|ioc search <query>|Search local indicators|ioc search example.com|Read-only|None
+IOC|ioc list|ioc list|List recent indicators|ioc list|Read-only|None
+IOC|ioc stats|ioc stats|Show indicator statistics|ioc stats|Read-only|None
+INTELLIGENCE|intel correlate|intel correlate [--all/URL_HOST/SHARED_INDICATOR/CO_OBSERVED]|Compute local candidate relationships|intel correlate|Read-only|None
+INTELLIGENCE|intel relations|intel relations [--all/URL_HOST/SHARED_INDICATOR/CO_OBSERVED]|List local candidate relationships|intel relations|Read-only|None
+INTELLIGENCE|intel graph|intel graph [--all/URL_HOST/SHARED_INDICATOR/CO_OBSERVED]|Render local relationships in ASCII|intel graph|Read-only|None
+INTELLIGENCE|intel overview|intel overview|Show research intelligence overview|intel overview|Read-only|None
+INTELLIGENCE|intel stats|intel stats|Show research intelligence statistics|intel stats|Read-only|None
+INTELLIGENCE|intel cache|intel cache|Count cached provider reports|intel cache|Read-only|None
+PROVIDERS|intel enrich|intel enrich <domain/ip/hash/url> <value> [provider/all]|Query compatible providers; default VirusTotal. Non-public research indicators are blocked.|intel enrich domain example.com rdap|Cache write|External lookup requires approval
+PROVIDERS|providers list|providers list|Display provider configuration; not a live health check|providers list|None|None
+PROVIDERS|providers status|providers status|Display provider configuration; not a live health check|providers status|None|None
+VULNERABILITY|cve search|cve search <CVE-ID> [--raw]|Query NVD; source-reported data, not independent verification.|cve search CVE-2024-3400|Cache write|External lookup requires approval
+VULNERABILITY|cve kev|cve kev <CVE-ID> [--raw]|Query CISA KEV for a CVE; source-reported data, not independent verification.|cve kev CVE-2024-3400|Cache write|External lookup requires approval
+VULNERABILITY|cve intel|cve intel <CVE-ID> [--full]|Combine NVD and CISA KEV; compact CPE summary by default; --full retains source applicability logic; source-reported data, not independent verification.|cve intel CVE-2024-3400|Cache write|External lookup requires approval
+RDAP|rdap domain|rdap domain <value>|Retrieve public RDAP registration data; missing country stays UNKNOWN.|rdap domain example.com|Cache write|External lookup requires approval
+RDAP|rdap ip|rdap ip <value>|Retrieve public RDAP registration data; missing country stays UNKNOWN.|rdap ip 8.8.8.8|Cache write|External lookup requires approval
+RDAP|rdap asn|rdap asn <value>|Retrieve public RDAP registration data; missing country stays UNKNOWN.|rdap asn AS13335|Cache write|External lookup requires approval
+RANSOMWARE|ransomware recent|ransomware recent [--limit 1-100] [--country CC] [--group NAME]|List unverified claims. Bare command can fetch; filters use cache. Default limit 10. Use bare recent with --raw for sanitized cache JSON.|ransomware recent --limit 5|Cache write for bare command|Bare command may require approval
+RANSOMWARE|ransomware stats|ransomware stats [group/country/sector] [--chart]|Count cached unverified claims; group is default. Use explicit dimension with --chart.|ransomware stats sector --chart|Read-only|None
+NEWS|news sources|news sources|List bundled catalog and custom news sources; catalog entries may not be enabled|news sources|Read-only|None
+NEWS|news sync|news sync [thn/gnews/all/africa/asia/europe/northamerica/southamerica/oceania/antarctica]|Fetch configured RSS or GNews; GNews may use cache. Default GNews.|news sync thn|Cache write|External lookup requires approval
+NEWS|news latest|news latest|List cached reports newest first|news latest|Read-only|None
+NEWS|news threatintel|news threatintel|List cached reports excluding advisory category|news threatintel|Read-only|None
+NEWS|news vulnerabilities|news vulnerabilities|Filter vulnerability reports|news vulnerabilities|Read-only|None
+NEWS|news cyberattacks|news cyberattacks|Filter reported incidents|news cyberattacks|Read-only|None
+NEWS|news search|news search <term> [--live] [--all] [--source gnews/thn/custom:news:ID] [--limit 1-100]|Search cached titles and descriptions; --all includes uncategorized entries; --live queries GNews with approval or fresh cache|news search phishing|Read-only unless --live (cache write)|None unless --live
+NEWS|news unclassified|news unclassified|List uncategorized cached articles for analyst review|news unclassified|Read-only|None
+NEWS|news stats|news stats|Count cached reports; canonical URL and same-publisher title/day deduplication|news stats|Read-only|None
+RESEARCH|research help|research help|Show research commands|research help|Read-only|None
+RESEARCH|research import|research import [public/private/confidential] <path>|Import research; default PRIVATE|research import private research/report.md|Write|None
+RESEARCH|research list|research list|List investigations|research list|Read-only|None
+RESEARCH|research show|research show <id>|Display investigation|research show 1|Read-only|None
+RESEARCH|research delete|research delete <id>|Permanently delete a local investigation after confirmation|research delete 4|Write|None
+RESEARCH|research rename|research rename <id> <title>|Rename investigation|research rename 2 Example investigation|Write|None
+RESEARCH|research extract|research extract <id> [--evidence <id>] [--all/--context]|Extract candidate indicators from evidence|research extract 2 --all|Read-only|None
+RESEARCH|research review|research review <id> [--all/--context]|Review candidate indicators|research review 2 --context|Read-only|None
+RESEARCH|research approve|research approve <id> <candidate-key or --select>|Approve candidates for research; not proof of maliciousness|research approve 2 --select|Write|None
+RESEARCH|research reject|research reject <id> <candidate-key>|Reject a candidate|research reject <id> <candidate-key>|Write|None
+RESEARCH|research indicators|research indicators <id>|List approved indicators and assessments|research indicators 1|Read-only|None
+RESEARCH|research assess|research assess <id> [--batch]|Record investigator assessments interactively|research assess 2 --batch|Write|None
+RESEARCH|research overview|research overview <id>|Show investigation overview|research overview 1|Read-only|None
+RESEARCH|research correlate|research correlate <id> [--all/URL_HOST/SHARED_INDICATOR/CO_OBSERVED]|Compute candidate relations|research correlate 2|Read-only|None
+RESEARCH|research relations|research relations <id> [--all/URL_HOST/SHARED_INDICATOR/CO_OBSERVED]|List candidate relations|research relations 2 URL_HOST|Read-only|None
+RESEARCH|research graph|research graph <id> [--all/URL_HOST/SHARED_INDICATOR/CO_OBSERVED]|Render candidate relations|research graph 2 --all|Read-only|None
+RESEARCH|research assessments|research assessments <id>|List current assessments|research assessments 1|Read-only|None
+RESEARCH|research history|research history <id>|List assessment history|research history 1|Read-only|None
+RESEARCH|research evidence|research evidence <id>|List evidence references|research evidence 1|Read-only|None
+RESEARCH|research attach|research attach <id> <path>|Attach evidence|research attach 2 research/evidence.txt|Write|None
+RESEARCH|research scan|research scan <id> <folder>|Scan folder for evidence|research scan 2 research|Write|None
+RESEARCH|research verify|research verify <id>|Verify evidence integrity|research verify 1|Read-only|None
+RESEARCH|research missing|research missing <id>|List missing evidence|research missing 1|Read-only|None
+RESEARCH|research detach|research detach <id> <evidence-id> [--confirm]|Detach evidence reference with confirmation|research detach 2 15|Write|None
+RESEARCH|research relocate|research relocate <id> <path>|Relocate research file reference|research relocate 2 research/report.md|Write|None
+RESEARCH|research update|research update <id> <path>|Update research from file|research update 2 research/report.md|Write|None
+RESEARCH|research stats|research stats|Show research statistics|research stats|Read-only|None
+
+NEWS|news clusters|news clusters|List possible syndicated articles with identical normalized descriptions and timestamps|news clusters|Read-only|None
+NEWS|news cluster|news cluster <id>|Show matching syndication cluster and sources|news cluster 0123456789abcdef|Read-only|None
+NEWS|news correlate|news correlate|Compute possible syndication, entity and shared CVE groups; not incident verification|news correlate|Read-only|None
+NEWS|news incidents|news incidents|List entity groups and generic candidate pairs; not verified incidents|news incidents|Read-only|None
+PROVIDERS|darkweb search|darkweb search <public keyword> [--raw]|Display sanitized indexed title and description, unverified; no addresses or direct Tor access|darkweb search phishing|Cache write|External lookup requires approval
+PROVIDERS|cache raw|cache raw <provider> <kind> <value>|Display sanitized allowlisted cached JSON; no network; free text redaction is best effort|cache raw gnews news phishing|Read-only|None
+NEWS|news geo|news geo|Count explicit geographic references in cached articles; not victim attribution|news geo|Read-only|None
+NEWS|news country|news country <ISO code or unknown>|Filter textual country references from ISO country and territory vocabulary; aliases incomplete|news country PT|Read-only|None
+NEWS|news region|news region <region or unknown>|Filter textual geographic references; not publisher region|news region europe|Read-only|None
+SECURE VAULT|vault init|vault init|Create an encrypted local vault; enter and confirm a master password of at least 15 characters|vault init|Vault write|None
+SECURE VAULT|vault unlock|vault unlock|Unlock the encrypted vault with a hidden master password|vault unlock|Vault read|None
+SECURE VAULT|vault lock|vault lock|Lock the vault and discard its in-memory keys on a best-effort basis|vault lock|None|None
+SECURE VAULT|vault status|vault status|Show vault state and automatic lock policy|vault status|None|None
+SECURE VAULT|vault list|vault list|List configured credential names only|vault list|None|None
+SECURE VAULT|vault set|vault set <provider>|Add or replace a key using hidden input; save encrypted immediately|vault set virustotal|Vault write|None
+SECURE VAULT|vault remove|vault remove <provider>|Remove a credential after confirmation; old backups are not erased|vault remove virustotal|Vault write|None
+SECURE VAULT|vault migrate|vault migrate|Import missing valid legacy keys; report rejected and missing providers without exposing values; existing keys preserved; persistent cleanup is manual|vault migrate|Vault write|None
+SECURE VAULT|vault passwd|vault passwd|Confirm current password and re-encrypt with a new master password|vault passwd|Vault write|None
+DRP|drp add|drp add <brand or domain> <value>|Add a local watchlist entry|drp add brand Example Bank|Write|None
+DRP|drp remove|drp remove <id>|Remove a watchlist entry|drp remove 1|Write|None
+DRP|drp list|drp list|List local watchlist entries|drp list|Read-only|None
+DRP|drp scan|drp scan|Review cached news, ransomware and Dark Web metadata; persist candidate alerts|drp scan|Write alerts; read cache|None
+
+DRP|drp alerts|drp alerts|List up to 100 open candidate alerts|drp alerts|Read-only|None
+DRP|drp history|drp history|List up to 100 historical candidate alerts|drp history|Read-only|None
+DRP|drp ack|drp ack <id>|Acknowledge an alert without deleting its history|drp ack 1|Write|None
+DRP|drp stats|drp stats|Count total, open and acknowledged alerts|drp stats|Read-only|None
+DRP|drp export|drp export|Print up to 1000 sanitized alerts as JSON|drp export|Read-only|None
+
+GLOBE|globe|globe [mode] [options]|Render cached geographic references on an ASCII globe; options: --country CODE, --last DURATION, --center LONGITUDE, --latitude LATITUDE, --width 32..120, --plain, --static, --no-news-sync, --title original or edited|globe --country PT --last 24h|Cache read and background refresh|Interactive news view may refresh public RSS automatically or via U
+GLOBE|globe news|globe news|Classified cached news|globe news|Read-only cache|None
+GLOBE|globe phishing|globe phishing|Cached phishing and fraud news|globe phishing|Read-only cache|None
+GLOBE|globe cve|globe cve|Cached news mentioning CVE identifiers|globe cve|Read-only cache|None
+GLOBE|globe darkint|globe darkint|Cached indexed Dark Web textual references|globe darkint|Read-only cache|None
+GLOBE|globe ransomware|globe ransomware|Cached ransomware provider country claims|globe ransomware|Read-only cache|None
+GLOBE|globe rotate|globe rotate|Rotate through 12 views; --frames 2..24|globe rotate|Read-only cache|None
+GLOBE|globe connections|globe connections|Report absence of verified endpoint pairs; no inferred links|globe connections|Read-only cache|None
+
+GLOBE|globe animation|globe animation <on/off/status>|Persist animation preference; interactive terminals only|globe animation off|Preferences write|None
+NEWS|news sources list|news sources list|List custom sources|news sources list|Read-only|None
+NEWS|news sources add|news sources add ID HTTPS_URL [auth]|Register immutable HTTPS endpoint; auth none/bearer/api-key|news sources add example https://example.com/feed none|Write|None
+NEWS|news sources remove|news sources remove ID|Remove custom source after deleting its key; keep history|news sources remove example|Write|None
+NEWS|news sources enable|news sources enable ID|Enable custom source|news sources enable example|Write|None
+NEWS|news sources disable|news sources disable ID|Disable custom source|news sources disable example|Write|None
+NEWS|news sources info|news sources info ID|Show source status without credential values|news sources info example|Read-only|None
+NEWS|news sources test|news sources test ID|Validate supported response without caching|news sources test example|Read-only|HTTPS after confirmation
+NEWS|news sources sync|news sources sync ID|Retrieve and cache supported response|news sources sync example|Write|HTTPS after confirmation
+NEWS|news sources results|news sources results ID|Display cached custom response|news sources results example|Read-only|None
+NEWS|news sources key|news sources key ID|Set or replace encrypted key through hidden prompt|news sources key example|Encrypted vault write|None
+NEWS|news sources unkey|news sources unkey ID|Remove encrypted key|news sources unkey example|Encrypted vault write|None
+VULNERABILITY|cve sources list|cve sources list|List custom sources|cve sources list|Read-only|None
+VULNERABILITY|cve sources add|cve sources add ID HTTPS_URL [auth]|Register immutable HTTPS endpoint; auth none/bearer/api-key|cve sources add example https://example.com/feed none|Write|None
+VULNERABILITY|cve sources remove|cve sources remove ID|Remove custom source after deleting its key; keep history|cve sources remove example|Write|None
+VULNERABILITY|cve sources enable|cve sources enable ID|Enable custom source|cve sources enable example|Write|None
+VULNERABILITY|cve sources disable|cve sources disable ID|Disable custom source|cve sources disable example|Write|None
+VULNERABILITY|cve sources info|cve sources info ID|Show source status without credential values|cve sources info example|Read-only|None
+VULNERABILITY|cve sources test|cve sources test ID|Validate supported response without caching|cve sources test example|Read-only|HTTPS after confirmation
+VULNERABILITY|cve sources sync|cve sources sync ID|Retrieve and cache supported response|cve sources sync example|Write|HTTPS after confirmation
+VULNERABILITY|cve sources results|cve sources results ID|Display cached custom response|cve sources results example|Read-only|None
+VULNERABILITY|cve sources key|cve sources key ID|Set or replace encrypted key through hidden prompt|cve sources key example|Encrypted vault write|None
+VULNERABILITY|cve sources unkey|cve sources unkey ID|Remove encrypted key|cve sources unkey example|Encrypted vault write|None
+PROVIDERS|providers custom list|providers custom list|List custom sources|providers custom list|Read-only|None
+PROVIDERS|providers custom add|providers custom add ID HTTPS_URL [auth]|Register immutable HTTPS endpoint; auth none/bearer/api-key|providers custom add example https://example.com/feed none|Write|None
+PROVIDERS|providers custom remove|providers custom remove ID|Remove custom source after deleting its key; keep history|providers custom remove example|Write|None
+PROVIDERS|providers custom enable|providers custom enable ID|Enable custom source|providers custom enable example|Write|None
+PROVIDERS|providers custom disable|providers custom disable ID|Disable custom source|providers custom disable example|Write|None
+PROVIDERS|providers custom info|providers custom info ID|Show source status without credential values|providers custom info example|Read-only|None
+PROVIDERS|providers custom test|providers custom test ID|Validate supported response without caching|providers custom test example|Read-only|HTTPS after confirmation
+PROVIDERS|providers custom sync|providers custom sync ID|Retrieve and cache supported response|providers custom sync example|Write|HTTPS after confirmation
+PROVIDERS|providers custom results|providers custom results ID|Display cached custom response|providers custom results example|Read-only|None
+PROVIDERS|providers custom key|providers custom key ID|Set or replace encrypted key through hidden prompt|providers custom key example|Encrypted vault write|None
+PROVIDERS|providers custom unkey|providers custom unkey ID|Remove encrypted key|providers custom unkey example|Encrypted vault write|None
+VULNERABILITY|cve sources lookup|cve sources lookup ID CVE-ID|Look up a CVE in a custom source cache|cve sources lookup advisories CVE-2024-12345|Read-only|None
+
+ANALYTICS|soc timeline|soc timeline [filters] [--limit N] [--title STYLE]|Show cached articles by publication time in UTC, with IDs for show and related|soc timeline --last 168h --triage|Local cache|None
+ANALYTICS|soc stats|soc stats [filters]|Count cached articles by category, source and geographic references|soc stats --last 168h --country PT|Local cache|None
+ANALYTICS|soc export|soc export [filters] [--limit N] [--title STYLE] --out FILE.json|Export articles and filter metadata to a new JSON file|soc export --triage --out "Analytics triage.json"|Local file|None
+ANALYTICS|soc show|soc show <article-id> [--title STYLE]|Show a cached article, source, UTC timestamps and geographic evidence|soc show af982e4005b316f7|Local cache|None
+ANALYTICS|soc related|soc related <article-id>|Find possibly related coverage in the local news cache and show the shared headline terms|soc related af982e4005b316f7|Local cache|None
+
+AURORA|aurora add|aurora add NAME PHRASE|Save and enable a rule for a phrase|aurora add example-bank "Example Bank"|Write rule|None
+AURORA|aurora list|aurora list|List saved rules, phrases and status|aurora list|Read-only|None
+AURORA|aurora enable|aurora enable NAME|Enable a saved rule|aurora enable example-bank|Write rule status|None
+AURORA|aurora disable|aurora disable NAME|Disable a rule and keep it available for later use|aurora disable example-bank|Write rule status|None
+AURORA|aurora run|aurora run [NAME] [--last DURATION] [--limit N]|Evaluate one or all enabled rules against cached headlines and feed summaries|aurora run example-bank --last 168h --limit 10|Local news cache|None
+AURORA|aurora research|aurora research ID [NAME]|Evaluate enabled phrase rules against a saved investigation title and report|aurora research 1 example-bank|Read-only|None
+AURORA|aurora about|aurora about|Explain the detection and phrase search commands|aurora about|None|None
+AURORA|aurora sigma|aurora sigma ID EVIDENCE-ID RULE-FILE|Evaluate a Sigma rule on attached JSON event evidence|aurora sigma 1 2 rules/example.yml|Read-only|None
+AURORA|aurora yara|aurora yara ID EVIDENCE-ID RULE-FILE|Scan attached file evidence using YARA-X|aurora yara 1 3 rules/example.yar|Read-only|None
+AURORA|aurora generate|aurora generate FORMAT ID [PROFILE]|Print Sigma YAML or YARA source from manually approved Research indicators|aurora generate sigma 1|Read-only|None

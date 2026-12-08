@@ -1,0 +1,10 @@
+title: SPIRAL Sample Event
+status: test
+logsource:
+  category: application
+detection:
+  selection:
+    EventType: spiral_sample
+    Message|contains: validation token
+  condition: selection
+level: informational

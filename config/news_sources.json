@@ -1,0 +1,77 @@
+{
+  "status": "Editorial coverage is not incident geography.",
+  "sources": [
+    {
+      "name": "The Hacker News",
+      "url": "https://thehackernews.com/",
+      "categories": [
+        "Threat Intelligence",
+        "Vulnerability",
+        "Cyber Attack"
+      ],
+      "region": "global",
+      "feed": ""
+    },
+    {
+      "name": "TechCabal",
+      "url": "https://techcabal.com/category/cybersecurity/",
+      "region": "africa",
+      "feed": "https://techcabal.com/feed/"
+    },
+    {
+      "name": "ITWeb",
+      "url": "https://www.itweb.co.za/",
+      "region": "africa",
+      "feed": "https://www.itweb.co.za/rss"
+    },
+    {
+      "name": "CyberScoop",
+      "url": "https://cyberscoop.com/news/cybersecurity/",
+      "region": "northamerica",
+      "feed": "https://cyberscoop.com/feed/"
+    },
+    {
+      "name": "WeLiveSecurity",
+      "url": "https://www.welivesecurity.com/la-es/",
+      "region": "southamerica",
+      "feed": "https://www.welivesecurity.com/la-es/feed/"
+    },
+    {
+      "name": "CybersecAsia",
+      "url": "https://cybersecasia.net/news/",
+      "region": "asia",
+      "feed": "https://cybersecasia.net/feed/"
+    },
+    {
+      "name": "Infosecurity Magazine",
+      "url": "https://www.infosecurity-magazine.com/",
+      "region": "europe",
+      "feed": "https://www.infosecurity-magazine.com/rss/news/"
+    },
+    {
+      "name": "Cyber Daily",
+      "url": "https://www.cyberdaily.au/",
+      "region": "oceania",
+      "feed": "https://www.cyberdaily.au/news?format=feed&type=rss"
+    },
+    {
+      "name": "USAP",
+      "url": "https://www.usap.gov/technology/1564/",
+      "type": "reference",
+      "region": "antarctica",
+      "feed": ""
+    },
+    {
+      "name": "Africa Cyber Review",
+      "url": "https://africacyberreview.com/en",
+      "region": "africa",
+      "feed": "https://africacyberreview.com/en/rss.xml"
+    },
+    {
+      "name": "Security MEA",
+      "url": "https://securitymea.com/category/news/",
+      "region": "middleeast",
+      "feed": "https://securitymea.com/feed/"
+    }
+  ]
+}
