@@ -3,7 +3,6 @@ name: Kali amd64 package validation
 on:
   push:
     branches: [kali-packaging]
-  workflow_dispatch:
 
 permissions: {}
 
