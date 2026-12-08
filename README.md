@@ -53,6 +53,10 @@ Prebuilt packages and their OpenPGP signatures are available on the [v0.9.2 rele
 
 </details>
 
+### Who is Aurora?
+
+Curious about the name? Open Spiral and type `who is aurora` to see the tribute behind Aurora Rules.
+
 ## License
 
 Spiral CTI - Community is licensed under the [Apache License 2.0](LICENSE). Third-party licenses and attributions are available in [third-party](third-party/).
