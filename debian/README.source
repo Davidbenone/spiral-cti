@@ -1,0 +1,38 @@
+Preparing and validating the source package
+===========================================
+
+This is a candidate for Kali packaging review. It builds from Go 1.27.4+
+with the module versions pinned in go.mod and go.sum, using a separate
+orig-vendor source component. The binary build uses -mod=vendor and
+disables network module and toolchain resolution.
+
+From a checkout of this branch, run the following in a preparation
+environment where Go can retrieve the pinned modules:
+
+    ./debian/prepare-source
+
+If the target Go SDK is in a custom location, set GO to its absolute
+executable path. The script stages verified, vendored source in the
+parent directory alongside the upstream orig archive and populates
+the working tree vendor/ directory. An optional argument selects
+the upstream Git ref instead of HEAD.
+
+Run the following from the same directory to create the unsigned source
+package. The vendor component must be available as prepared above.
+
+    dpkg-buildpackage --build=source -us -uc
+
+Build the resulting .dsc in a clean Kali amd64 sbuild. This source
+package automatically extracts the vendor component, so sbuild does
+not need a warmed Go module cache.
+
+Debian Policy prefers archive libraries over copies shipped with an
+application. This draft uses a vendor component to preserve pinned
+module versions while maintainers assess which archive packages can be
+used. For example, Spiral pins modernc.org/sqlite v1.63.0 while the Kali
+mirror was found to carry golang-modernc-sqlite 1.40.0+dfsg-2.
+The vendor component is therefore a candidate for review, not an
+assumption about the accepted packaging approach.
+
+YARA-X is an optional runtime CLI. Check the Debian packaging request
+at https://bugs.debian.org/1154199 before declaring a package relationship.

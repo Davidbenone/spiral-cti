@@ -11,6 +11,7 @@ export GOPROXY := off
 export GOSUMDB := off
 export GOENV := off
 export GOWORK := off
+export GOFLAGS :=
 export SOURCE_DATE_EPOCH ?= $(shell dpkg-parsechangelog --show-field Timestamp)
 
 .PHONY: build build-arch build-indep binary binary-arch binary-indep clean
@@ -18,9 +19,10 @@ export SOURCE_DATE_EPOCH ?= $(shell dpkg-parsechangelog --show-field Timestamp)
 build: build-arch build-indep
 
 build-arch:
-	$(GO) build -mod=readonly -trimpath -buildvcs=false -o debian/spiral-linux-amd64 .
+	test -r vendor/modules.txt || { echo "Missing vendored source; see debian/README.source" >&2; exit 1; }
+	$(GO) build -mod=vendor -trimpath -buildvcs=false -o debian/spiral-linux-amd64 .
 ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
-	$(GO) test -mod=readonly -trimpath -buildvcs=false ./...
+	$(GO) test -mod=vendor -trimpath -buildvcs=false ./...
 endif
 
 build-indep:
@@ -34,6 +36,9 @@ binary-arch: build-arch
 	install -d $(package)/usr/share/spiral-cti $(package)/usr/share/doc/spiral-cti $(package)/DEBIAN
 	cp -r config rules examples $(package)/usr/share/spiral-cti/
 	cp -r docs third-party $(package)/usr/share/doc/spiral-cti/
+	find vendor -type f \( -iname 'LICENSE*' -o -iname 'COPYING*' -o -iname 'NOTICE*' -o -iname 'PATENTS*' \) \
+	    -exec cp --parents -t $(package)/usr/share/doc/spiral-cti/ {} +
+	install -m644 vendor/modules.txt $(package)/usr/share/doc/spiral-cti/vendor/
 	install -m644 NOTICE debian/copyright debian/README.Debian $(package)/usr/share/doc/spiral-cti/
 	gzip -9n < debian/changelog > $(package)/usr/share/doc/spiral-cti/changelog.Debian.gz
 	cd $(package) && find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums

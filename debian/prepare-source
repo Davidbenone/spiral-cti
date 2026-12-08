@@ -1,0 +1,48 @@
+#!/bin/bash
+set -euo pipefail
+
+cd -- "$(dirname -- "$0")/.."
+go_command=${GO:-go}
+source_name=$(dpkg-parsechangelog --show-field Source)
+version=$(dpkg-parsechangelog --show-field Version)
+version=${version#*:}
+upstream_version=${version%-*}
+archive="../${source_name}_${upstream_version}.orig.tar.xz"
+dependencies="../${source_name}_${upstream_version}.orig-vendor.tar.xz"
+commit=$(git rev-parse --verify "${1:-HEAD}^{commit}")
+timestamp=$(git show -s --format=%ct "$commit")
+
+workdir=$(mktemp -d)
+trap 'rm -rf -- "$workdir"' EXIT
+mapfile -d '' -t paths < <(git ls-tree -z --name-only "$commit")
+upstream_paths=()
+for path in "${paths[@]}"; do
+    if [[ "$path" != debian ]]; then
+        upstream_paths+=("$path")
+    fi
+done
+git archive --prefix="${source_name}-${upstream_version}/" "$commit" -- "${upstream_paths[@]}" |
+    xz -T1 > "$workdir/source.tar.xz"
+tar -xJf "$workdir/source.tar.xz" -C "$workdir"
+(
+    cd -- "$workdir/${source_name}-${upstream_version}"
+    export GOTOOLCHAIN=local GOWORK=off GOENV=off GOFLAGS=''
+    "$go_command" mod download
+    "$go_command" mod verify
+    "$go_command" mod vendor
+    tar --sort=name --mtime="@$timestamp" --owner=0 --group=0 --numeric-owner \
+        --mode='u=rwX,go=rX' -cf - vendor |
+        xz -T1 > "$workdir/vendor.tar.xz"
+)
+vendored="$workdir/${source_name}-${upstream_version}/vendor"
+if [[ -e vendor || -L vendor ]]; then
+    if [[ -L vendor ]] || ! diff -qr -- vendor "$vendored"; then
+        printf '%s\n' 'Existing vendor/ differs from the selected source. Use a clean checkout.' >&2
+        exit 1
+    fi
+else
+    cp -a -- "$vendored" vendor
+fi
+install -m644 -- "$workdir/source.tar.xz" "$archive"
+install -m644 -- "$workdir/vendor.tar.xz" "$dependencies"
+sha256sum -- "$archive" "$dependencies"

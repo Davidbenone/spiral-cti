@@ -1,0 +1,52 @@
+Description: Allow the Debian package to use the system YARA-X executable
+ Keep the engine next to the executable as the first choice for portable builds.
+Forwarded: not-needed
+
+--- a/internal/providers/aurora_yara.go
++++ b/internal/providers/aurora_yara.go
+@@ -63,13 +63,13 @@
+ 	type match struct{ Rule, File string }
+ 	var result struct{ Matches []match }
+ 	if err := json.Unmarshal(stdout.buffer.Bytes(), &result); err != nil {
+-		return fmt.Errorf("invalid output from the bundled YARA engine: %w", err)
++		return fmt.Errorf("invalid output from YARA-X: %w", err)
+ 	}
+ 	for i := range result.Matches {
+ 		match := &result.Matches[i]
+ 		label, ok := parts[filepath.Base(match.File)]
+ 		if !ok || match.Rule == "" {
+-			return fmt.Errorf("unexpected match from the bundled YARA engine")
++			return fmt.Errorf("unexpected match from YARA-X")
+ 		}
+ 		match.File = label
+ 	}
+@@ -92,7 +92,7 @@
+ 
+ func yaraEnginePath() (string, error) {
+ 	if runtime.GOARCH != "amd64" || (runtime.GOOS != "linux" && runtime.GOOS != "windows") {
+-		return "", fmt.Errorf("a bundled YARA engine is available for Linux and Windows x64")
++		return "", fmt.Errorf("YARA-X scanning is supported on Linux and Windows x64")
+ 	}
+ 	executable, err := os.Executable()
+ 	if err != nil {
+@@ -103,10 +103,17 @@
+ 		name += ".exe"
+ 	}
+ 	path := filepath.Join(filepath.Dir(executable), "engines", name)
+-	if info, err := os.Stat(path); err != nil || !info.Mode().IsRegular() {
+-		return "", fmt.Errorf("bundled YARA engine missing: keep the engines folder beside the SPIRAL executable")
++	if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() {
++		return path, nil
+ 	}
+-	return path, nil
++	if runtime.GOOS == "linux" {
++		const systemEngine = "/usr/bin/yr"
++		if info, err := os.Stat(systemEngine); err == nil && info.Mode().IsRegular() && info.Mode().Perm()&0111 != 0 {
++			return systemEngine, nil
++		}
++		return "", fmt.Errorf("YARA-X is required for file scans: install yr at %s or place it in engines/ beside SPIRAL", systemEngine)
++	}
++	return "", fmt.Errorf("YARA-X is required for file scans: place yr.exe in engines/ beside SPIRAL")
+ }
+ 
+ func writeYaraTargets(dir, name string, evidence []byte) (map[string]string, error) {

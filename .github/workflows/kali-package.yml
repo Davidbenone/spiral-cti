@@ -1,0 +1,53 @@
+name: Kali amd64 package validation
+
+on:
+  push:
+    branches: [kali-packaging]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: kalilinux/kali-rolling
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential ca-certificates \
+            dpkg-dev git golang-1.27-go xz-utils
+
+      - name: Prepare the Debian source package
+        run: |
+          mkdir upstream
+          cd upstream
+          git init -q
+          git fetch -q --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          GO=/usr/lib/go-1.27/bin/go ./debian/prepare-source
+          dpkg-buildpackage --build=source -us -uc
+
+      - name: Build from the extracted source package
+        run: |
+          dpkg-source -x spiral-cti_*.dsc extracted-source
+          export GOPATH="$(mktemp -d)"
+          export GOMODCACHE="$GOPATH/pkg/mod"
+          export GOCACHE="$(mktemp -d)"
+          cd extracted-source
+          dpkg-buildpackage --build=binary -us -uc
+          test ! -e "$GOMODCACHE/cache/download"
+
+      - name: Verify the generated package
+        run: |
+          package=$(printf '%s\n' spiral-cti_*_amd64.deb)
+          dpkg-deb --info "$package"
+          dpkg-deb --extract "$package" package-root
+          export XDG_DATA_HOME="$(mktemp -d)"
+          package-root/usr/bin/Spiral --version
+          test -s package-root/usr/share/doc/spiral-cti/vendor/modules.txt
+          sha256sum "$package"

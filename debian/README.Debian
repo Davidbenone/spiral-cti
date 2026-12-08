@@ -4,23 +4,11 @@ Spiral CTI Community source package preview
 Start the application by running Spiral in a terminal. The launcher
 uses $XDG_DATA_HOME/spiral (default ~/.local/share/spiral) for user data.
 
-This package builds Spiral from Go source. It includes Sigma
-evaluation and YARA rule generation. YARA file scanning requires
-a separately supplied YARA-X executable (yr) in
-/usr/lib/spiral-cti/engines/. The source package
-does not install a precompiled YARA-X engine.
+The package provides Sigma evaluation and YARA rule generation. For
+YARA file scanning, install YARA-X separately. Spiral uses yr at
+/usr/bin/yr or gives precedence to the executable at
+/usr/lib/spiral-cti/engines/yr. The classic yara command uses a different
+interface. The package does not install a precompiled YARA-X engine.
 
-Build with Go 1.27.4 or newer and dpkg-buildpackage. First populate
-the Go module cache from the versions recorded in go.mod and go.sum
-by running go mod download with the intended Go toolchain. Then run:
-
-    dpkg-buildpackage --build=binary -us -uc
-
-If the Go SDK is in a custom location, set GO to the full executable
-path before running dpkg-buildpackage. The build itself uses the existing
-module cache with network lookups disabled.
-
-Before submitting to Kali, arrange the Go dependencies in a form
-available in its clean build environment, review the complete dependency
-license inventory and agree on how to package YARA-X. Validate the package
-in a clean Kali sbuild once those dependencies are available.
+Installed Go dependency versions and license notices are available under
+/usr/share/doc/spiral-cti/vendor/.

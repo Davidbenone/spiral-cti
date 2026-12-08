@@ -1,10 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Spiral CTI - Community
 Source: https://github.com/Davidbenone/spiral-cti
-Comment: This file documents the upstream and packaging files. The Go
- dependency licensing inventory for the built executable needs review before
- a distribution submission. Upstream third-party notices are installed with
- the package documentation.
 
 Files: *
 Copyright: 2026 David Lima
@@ -14,6 +10,56 @@ Files: third-party/*
 Copyright: The respective upstream authors
 License: See-notices
 
+Files:
+ vendor/github.com/BobuSumisu/aho-corasick/*
+ vendor/github.com/abadojack/whatlanggo/*
+ vendor/github.com/alecthomas/participle/*
+ vendor/github.com/bradleyjkemp/sigma-go/*
+ vendor/github.com/dustin/go-humanize/*
+ vendor/github.com/mattn/go-isatty/*
+ vendor/github.com/ncruces/go-strftime/*
+ vendor/github.com/rivo/uniseg/*
+ vendor/github.com/townsendmerino/aikit/*
+ vendor/github.com/townsendmerino/goinfer/*
+Copyright: The authors listed in each module's upstream notices
+License: Expat
+ See the corresponding text in the module's installed notice directory.
+
+Files:
+ vendor/github.com/PaesslerAG/gval/*
+ vendor/github.com/PaesslerAG/jsonpath/*
+ vendor/github.com/google/uuid/*
+ vendor/github.com/remyoudompheng/bigfft/*
+ vendor/golang.org/x/net/*
+ vendor/golang.org/x/sys/*
+ vendor/golang.org/x/text/*
+ vendor/modernc.org/mathutil/*
+Copyright: The authors listed in each module's upstream notices
+License: BSD-3-Clause
+ See the corresponding text in the module's installed notice directory.
+
+Files: vendor/gopkg.in/yaml.v3/*
+Copyright: The authors listed in the module's LICENSE and NOTICE
+License: Expat and Apache-2.0
+ The applicable license depends on the file, as described in the module's
+ LICENSE and NOTICE. See the module's installed notice directory.
+
+Files:
+ vendor/modernc.org/libc/*
+ vendor/modernc.org/memory/*
+ vendor/modernc.org/sqlite/*
+Copyright: The respective upstream authors and third-party authors
+License: See-modernc-notices
+ These modules use BSD-3-Clause for their own code and carry notices for
+ material from third parties. In particular, see LICENSE-3RD-PARTY.md
+ in the libc and sqlite directories and LICENSE-SQLITE for SQLite's
+ public-domain dedication. See each module's installed notice directory.
+
+Files: vendor/modules.txt
+Copyright: None
+License: public-domain
+ Generated list of module names, versions and import paths.
+
 License: Apache-2.0
  On Debian systems, the Apache License, Version 2.0 is available in
  /usr/share/common-licenses/Apache-2.0.
@@ -21,3 +67,7 @@ License: Apache-2.0
 License: See-notices
  See the corresponding notices installed under
  /usr/share/doc/spiral-cti/third-party/.
+
+Comment: Each module's installed notice directory is under
+ /usr/share/doc/spiral-cti/vendor/, at the module's path.
+ This inventory is for review before distribution.

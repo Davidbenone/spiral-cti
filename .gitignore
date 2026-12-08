@@ -21,3 +21,10 @@
 *.bak
 *.zip
 /backups/
+
+# Generated Debian source and binary build files
+/vendor/
+/.pc/
+/debian/files
+/debian/spiral-cti/
+/debian/spiral-linux-amd64
