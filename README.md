@@ -17,6 +17,8 @@ For YARA file scans, place the YARA-X executable in `engines/` beside the compil
 
 Prebuilt packages and their OpenPGP signatures are available on the [v0.9.2 release page](https://github.com/Davidbenone/spiral-cti/releases/tag/v0.9.2).
 
+The **Windows Portable** build is for running Spiral without installing it. Download the portable ZIP from the release page, extract it, and run Spiral from the extracted folder.
+
 ## Screenshots
 
 The Research and Aurora Rules screenshots show examples from my own investigations. In Spiral, you build your own investigations with the findings and indicators you collect.
