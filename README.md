@@ -19,12 +19,18 @@ Prebuilt packages and their OpenPGP signatures are available on the [v0.9.2 rele
 
 ## Screenshots
 
+The Research and Aurora Rules screenshots show examples from my own investigations. In Spiral, you build your own investigations with the findings and indicators you collect.
+
 ![SPIRAL Globe on Windows showing cached cyber news, country references, and a translated headline](docs/screenshots/windows-globe.webp)
 
 *Globe on Windows with cached headlines, geographic references, and offline English translation.*
 
 <details>
 <summary>Windows</summary>
+
+![Spiral startup screen on Windows](docs/screenshots/windows-startup.png)
+
+*Spiral startup screen.*
 
 ![Research overview on Windows showing approved indicator assessments for three investigations](docs/screenshots/windows-research.webp)
 
@@ -38,6 +44,10 @@ Prebuilt packages and their OpenPGP signatures are available on the [v0.9.2 rele
 
 <details>
 <summary>Kali Linux</summary>
+
+![Spiral startup screen on Kali Linux](docs/screenshots/kali-startup.webp)
+
+*Spiral startup screen.*
 
 ![SPIRAL Globe on Kali showing cached cyber news and geographic references](docs/screenshots/kali-globe.webp)
 
