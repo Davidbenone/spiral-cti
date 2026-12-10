@@ -112,7 +112,18 @@ def test_research(executable, workspace):
     )
     if "Evidence: Message preserved" not in result.stdout or "Evidence: Domain recorded" not in result.stdout:
         raise AssertionError(result.stdout)
-    print("Windows: all three models displayed and case notes persisted after restart.")
+    editor = subprocess.run(
+        [str(executable), "--no-animation"], cwd=workspace,
+        input="kill diamond 1 edit\n3\n\nUpdated SMS evidence\ndiamond/infrastructure confirmed Reviewed domain evidence\nsave\ndiamond 1 edit\n3\n1\nDiscarded note\ncancel\nkill diamond 1\nquit\n",
+        capture_output=True, encoding="utf-8", timeout=30, check=True,
+    )
+    for expected in ("Saved 2 assessment(s)", "Edit cancelled.", "Evidence: Updated SMS evidence",
+                     "Evidence: Reviewed domain evidence"):
+        if expected not in editor.stdout:
+            raise AssertionError(f"Missing {expected!r}: {editor.stdout}")
+    if "Evidence: Discarded note" in editor.stdout:
+        raise AssertionError(editor.stdout)
+    print("Windows: model notes persisted after restart; guided edits saved together or cancelled.")
 
 
 def main():

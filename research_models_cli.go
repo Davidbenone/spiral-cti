@@ -20,13 +20,16 @@ const diamondDiagram = `                     [ Adversary ]
                       [ Victim ]`
 
 func runModelView(model string, args []string) error {
-	if len(args) > 1 {
-		return fmt.Errorf("usage: kill chain [ID], diamond [ID], or kill diamond [ID]")
+	if len(args) > 2 || len(args) == 2 && args[1] != "edit" {
+		return fmt.Errorf("usage: kill chain [ID [edit]], diamond [ID [edit]], or kill diamond [ID [edit]]")
 	}
-	if len(args) == 1 {
+	if len(args) > 0 {
 		id, err := researchModelID(args[0])
 		if err != nil {
 			return err
+		}
+		if len(args) == 2 {
+			return editResearchModels(os.Stdout, researchInput, id, model)
 		}
 		if model == "both" {
 			return printResearchModels(os.Stdout, id)

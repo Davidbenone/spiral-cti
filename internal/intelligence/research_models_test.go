@@ -103,3 +103,39 @@ func TestResearchModelRejectsInvalidNotes(t *testing.T) {
 		}
 	}
 }
+
+func TestSaveResearchModelEditsRollsBackOnConflict(t *testing.T) {
+	db, err := sql.Open("sqlite", ":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, err := db.Exec("CREATE TABLE research (id INTEGER PRIMARY KEY, title TEXT NOT NULL); INSERT INTO research VALUES (4, 'Test')"); err != nil {
+		t.Fatal(err)
+	}
+	if err := InitializeResearch(db); err != nil {
+		t.Fatal(err)
+	}
+	initial := ResearchModelNote{"diamond", "infrastructure", "suspected", "Old evidence"}
+	concurrent := ResearchModelNote{"diamond", "infrastructure", "confirmed", "Saved elsewhere"}
+	if err := SetResearchModelNote(db, 4, concurrent); err != nil {
+		t.Fatal(err)
+	}
+	edits := []ResearchModelEdit{
+		{After: ResearchModelNote{"chain", "delivery", "confirmed", "Stored SMS"}},
+		{Before: &initial, After: ResearchModelNote{"diamond", "infrastructure", "suspected", "Stale draft"}},
+	}
+	if err := SaveResearchModelEdits(db, 4, edits); err == nil || !strings.Contains(err.Error(), "has changed") {
+		t.Fatalf("expected a conflict, got %v", err)
+	}
+	if _, notes, err := ResearchModels(db, 4); err != nil || len(notes) != 1 || notes[0] != concurrent {
+		t.Fatalf("draft changed the case despite conflict: %v, %v", notes, err)
+	}
+	edits[1].Before = &concurrent
+	if err := SaveResearchModelEdits(db, 4, edits); err != nil {
+		t.Fatal(err)
+	}
+	if _, notes, err := ResearchModels(db, 4); err != nil || len(notes) != 2 || notes[0] != edits[0].After || notes[1] != edits[1].After {
+		t.Fatalf("draft was not saved together: %v, %v", notes, err)
+	}
+}

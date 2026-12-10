@@ -2,6 +2,7 @@ package intelligence
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -49,24 +50,36 @@ type ResearchModelNote struct {
 	Note   string
 }
 
-func SetResearchModelNote(db *sql.DB, researchID int64, entry ResearchModelNote) error {
+// ValidateResearchModelNote normalizes and checks one analyst note.
+func ValidateResearchModelNote(entry ResearchModelNote) (ResearchModelNote, error) {
 	model, field, err := validateResearchModelField(entry.Model, entry.Field)
 	if err != nil {
-		return err
+		return ResearchModelNote{}, err
 	}
 	status := strings.ToLower(entry.Status)
 	if status != "suspected" && status != "confirmed" {
-		return fmt.Errorf("status must be suspected or confirmed")
+		return ResearchModelNote{}, fmt.Errorf("status must be suspected or confirmed")
 	}
 	note := strings.TrimSpace(entry.Note)
 	if note == "" || strings.ContainsFunc(note, unicode.IsControl) {
-		return fmt.Errorf("provide an evidence note using printable text")
+		return ResearchModelNote{}, fmt.Errorf("provide an evidence note using printable text")
 	}
+	return ResearchModelNote{Model: model, Field: field, Status: status, Note: note}, nil
+}
 
-	result, err := db.Exec(`INSERT INTO research_model_notes (research_id, model, field, status, note)
+func SetResearchModelNote(db *sql.DB, researchID int64, entry ResearchModelNote) error {
+	valid, err := ValidateResearchModelNote(entry)
+	if err != nil {
+		return err
+	}
+	return writeResearchModelNote(db.Exec, researchID, valid)
+}
+
+func writeResearchModelNote(exec func(string, ...any) (sql.Result, error), researchID int64, entry ResearchModelNote) error {
+	result, err := exec(`INSERT INTO research_model_notes (research_id, model, field, status, note)
 		SELECT id, ?, ?, ?, ? FROM research WHERE id=?
 		ON CONFLICT (research_id, model, field) DO UPDATE SET status=excluded.status, note=excluded.note`,
-		model, field, status, note, researchID)
+		entry.Model, entry.Field, entry.Status, entry.Note, researchID)
 	if err != nil {
 		return err
 	}
@@ -75,6 +88,43 @@ func SetResearchModelNote(db *sql.DB, researchID int64, entry ResearchModelNote)
 		return fmt.Errorf("investigation %d not found", researchID)
 	}
 	return err
+}
+
+// ResearchModelEdit pairs a replacement with the note the analyst saw.
+type ResearchModelEdit struct {
+	Before *ResearchModelNote
+	After  ResearchModelNote
+}
+
+// SaveResearchModelEdits saves the whole draft or rolls it back on conflict.
+func SaveResearchModelEdits(db *sql.DB, researchID int64, edits []ResearchModelEdit) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	for _, edit := range edits {
+		note, err := ValidateResearchModelNote(edit.After)
+		if err != nil {
+			return err
+		}
+		current := ResearchModelNote{Model: note.Model, Field: note.Field}
+		err = tx.QueryRow(`SELECT status, note FROM research_model_notes
+			WHERE research_id=? AND model=? AND field=?`, researchID, note.Model, note.Field).
+			Scan(&current.Status, &current.Note)
+		missing := errors.Is(err, sql.ErrNoRows)
+		if err != nil && !missing {
+			return err
+		}
+		if missing != (edit.Before == nil) || (!missing && current != *edit.Before) {
+			return fmt.Errorf("%s / %s has changed since you opened it. Reopen the editor before saving", note.Model, note.Field)
+		}
+		if err := writeResearchModelNote(tx.Exec, researchID, note); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
 }
 
 func RemoveResearchModelNote(db *sql.DB, researchID int64, model, field string) error {
