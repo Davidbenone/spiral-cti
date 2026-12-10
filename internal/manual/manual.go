@@ -135,6 +135,8 @@ func options(name, syntax string) string {
 		return "public/private/confidential: classification; default PRIVATE. <path>: local research file."
 	case "research delete":
 		return "Use the ID from research list. Check the displayed title and type y to permanently remove the saved report, evidence references, indicator links, and investigation history. Type n or press Enter to cancel. Original files and shared indicators are preserved."
+	case "research models set":
+		return "Use research list to find the case ID. MODEL is chain or diamond. FIELD is a lowercase key such as actions-on-objectives or infrastructure. STATUS is suspected for a hypothesis or confirmed for a finding supported by evidence. NOTE is the evidence and any uncertainty. Set saves immediately. Review the example with kill chain 4 after substituting your case ID."
 	case "research assess":
 		return "<id>: research ID; --batch: interactive batch assessment."
 	case "news geo":

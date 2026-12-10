@@ -54,5 +54,27 @@ To evaluate a Sigma or YARA rule on evidence, use research attach ID PATH, then 
 
 To generate rule source from approved indicators, use aurora generate sigma ID or aurora generate yara ID. Use the investigation ID from research list. Sigma uses approved DNS domains when available and approved phone numbers otherwise. The optional phone profile explicitly selects call records with a normalized DestinationNumber field. YARA uses approved domains, URLs, and phone numbers. Use aurora generate sigma ID ip for approved IPv4 and IPv6 addresses reviewed as destinations in connection events with a DestinationIp field. Read the source in the terminal. To write it, run save "rules/research.yml" for Sigma or use a .yar path for YARA. Enter save or saved by itself, then type y and press Enter to save in rules/ with an automatic filename. Type n or press Enter alone to cancel. If that filename already exists, SPIRAL adds a numeric suffix.
 
+RECORDING CASE ASSESSMENTS
+
+Use research list to find your investigation ID. Use research models ID to
+review the case. To save an assessment, run
+
+  research models ID set MODEL FIELD STATUS NOTE
+
+Use chain for Cyber Kill Chain or diamond for Diamond Model. FIELD is the
+lowercase, hyphenated key, such as actions-on-objectives or infrastructure.
+Use suspected for an analyst hypothesis and confirmed when the evidence
+supports the finding. The note records the evidence and any uncertainty.
+
+In this fictional example, the analyst suspects the goal of a fake form
+with no evidence that the form collected any data. Replace 4 with your ID.
+
+  research models 4 set chain actions-on-objectives suspected The page appears designed to collect personal information. Successful data collection is unverified.
+  kill chain 4
+
+Set saves the note immediately and updates an existing note for that field.
+For guided edits, run kill chain 4 edit or diamond 4 edit and type save when
+you have reviewed the draft. Use kill diamond 4 to see both models and ATT&CK.
+
 TROUBLESHOOTING AND GLOSSARY
 If a provider says configured but authentication fails, check vault status, key permissions and provider documentation. If an endpoint fails validation, check direct HTTPS, supported format, size, public DNS and authorization. If a terminal is too small, use globe --static --width 32 or widen it. IOC: indicator of compromise. CTI: cyber threat intelligence. DRP: digital risk protection. CVE: common vulnerabilities and exposures. KEV: known exploited vulnerabilities catalog. OSINT: open source intelligence. DARKINT: intelligence from authorized dark web sources or indexed metadata. Cache: retrieved snapshot, not real-time confirmation. Review man vault, man providers custom, man cve sources, man news sources, man globe, man drp and man research for exact syntax. AI-assisted analysis, Collector, API and Mobile remain planned.

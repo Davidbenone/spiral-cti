@@ -516,6 +516,21 @@ Example: `research assess 2 --batch`
 
 Database: Write; Network: None.
 
+## research models
+
+Run `research list` to find the investigation ID. Use `research models ID` or `kill diamond ID` to review the case across Cyber Kill Chain, Diamond Model and ATT&CK.
+
+`research models ID set MODEL FIELD STATUS NOTE` saves an assessment immediately. Use `chain` or `diamond` as the model and a field key such as `actions-on-objectives` or `infrastructure`. Choose `suspected` for an analyst hypothesis or `confirmed` for a finding supported by evidence. Include the evidence and any uncertainty in the note.
+
+In this fictional example, the analyst suspects the goal of a fake form. Whether it collected any data is unverified. Replace `4` with the ID of your investigation.
+
+```text
+research models 4 set chain actions-on-objectives suspected The page appears designed to collect personal information. Successful data collection is unverified.
+kill chain 4
+```
+
+Use `set` again on the same field to update its note. For guided edits, run `kill chain 4 edit` or `diamond 4 edit`, and use `save` to apply the draft.
+
 ## research overview
 
 `research overview <id>`
