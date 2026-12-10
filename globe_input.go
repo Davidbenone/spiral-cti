@@ -15,7 +15,11 @@ func (d *globeKeyDecoder) feed(key byte) string {
 		return ""
 	}
 	if key == 27 {
+		pendingEscape := len(d.escape) == 1
 		d.escape = append(d.escape[:0], key)
+		if pendingEscape {
+			return "esc"
+		}
 		return ""
 	}
 	if len(d.escape) == 0 {
@@ -28,7 +32,7 @@ func (d *globeKeyDecoder) feed(key byte) string {
 	if len(d.escape) == 3 && key == '<' || len(d.escape) < 32 && (key >= '0' && key <= '9' || key == ';') {
 		return ""
 	}
-	if len(d.escape) == 3 && (d.escape[1] == '[' || d.escape[1] == 'O') {
+	if d.escape[1] == 'O' || d.escape[1] == '[' && len(d.escape) >= 3 && d.escape[2] != '<' {
 		d.escape = d.escape[:0]
 		switch key {
 		case 'A':

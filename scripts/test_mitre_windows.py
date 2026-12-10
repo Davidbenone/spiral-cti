@@ -1,0 +1,107 @@
+"""Exercise the actual Spiral UI through the Windows pseudoconsole."""
+
+import argparse
+import json
+from pathlib import Path
+from queue import Empty, Queue
+import subprocess
+from tempfile import TemporaryDirectory
+from threading import Thread
+from time import monotonic
+
+from winpty import PtyProcess
+
+
+def test_terminal(executable, catalog, workspace):
+    process = PtyProcess.spawn([str(executable), "--no-animation"],
+                               cwd=workspace, dimensions=(24, 92))
+    output = Queue()
+
+    def read_output():
+        try:
+            while True:
+                data = process.read(4096)
+                if data:
+                    output.put(data)
+        except (EOFError, OSError):
+            output.put(None)
+
+    Thread(target=read_output, daemon=True).start()
+
+    def expect(needle):
+        seen = ""
+        deadline = monotonic() + 15
+        try:
+            while needle not in seen:
+                data = output.get(timeout=max(0, deadline - monotonic()))
+                if data is None:
+                    break
+                seen += data
+        except Empty:
+            pass
+        if needle not in seen:
+            raise AssertionError(f"Missing {needle!r}. Console output: {seen[-1800:]!r}")
+
+    def click(x, y):
+        process.write(f"\x1b[<0;{x};{y}M\x1b[<0;{x};{y}m")
+
+    try:
+        expect("@intel:~$")
+        process.write("mitre\r")
+        expect("Tactics 1-3 / 15")
+
+        # Select Initial Access using physical arrow-key escape sequences.
+        process.write("\x1b[C\x1b[C")
+        expect("* Initial Access")
+        process.write("\x1b[C")
+        expect("Tactics 2-4 / 15")
+        process.write("\x1b[D")
+        expect("* Initial Access")
+
+        row = catalog["tactics"][2]["techniques"].index("T1566")
+        click(32, row + 6)
+        expect("T1566  Phishing")
+        expect_child = catalog["techniques"]["T1566"]["children"].index("T1566.004")
+        click(2, expect_child + 6)
+        expect("T1566.004  Spearphishing Voice")
+        process.write("\x1b")
+        expect("T1566  Phishing")
+        process.write("\x1b")
+        expect("Tactics 2-4 / 15")
+        process.write("q")
+        expect("@intel:~$")
+        process.write("quit\r")
+        print("Windows: keyboard, mouse, technique details, Esc and prompt verified.")
+    finally:
+        process.close(force=True)
+
+
+def test_research(executable, workspace):
+    Path(workspace, "fixture.txt").write_text("Example investigation.\n", encoding="utf-8")
+    commands = "\n".join((
+        "research import fixture.txt",
+        "research attack 1 set T1566.004 confirmed Analyst checked evidence",
+        "research attack 1",
+        "quit",
+    ))
+    result = subprocess.run(
+        [str(executable), "--no-animation"], cwd=workspace, input=commands + "\n",
+        capture_output=True, encoding="utf-8", timeout=30, check=True,
+    )
+    if "confirmed Spearphishing Voice" not in result.stdout:
+        raise AssertionError(result.stdout)
+    print("Windows: the Research CLI saved and displayed the assessment.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("executable", type=Path)
+    args = parser.parse_args()
+    catalog = json.loads(Path("internal/mitre/catalog.json").read_text(encoding="utf-8"))
+    with TemporaryDirectory() as workspace:
+        test_terminal(args.executable.resolve(), catalog, workspace)
+        test_research(args.executable.resolve(), workspace)
+
+
+if __name__ == "__main__":
+    main()

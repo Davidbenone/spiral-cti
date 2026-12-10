@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"spiral/internal/intelligence"
-
 	"spiral/internal/mitre"
 )
 
@@ -46,6 +45,9 @@ func runMITRE(args []string) error {
 		printMITRE(os.Stdout, catalog)
 		return nil
 	}
+	interrupt := make(chan os.Signal, 1)
+	signal.Notify(interrupt, os.Interrupt)
+	defer signal.Stop(interrupt)
 	defer restoreOutput()
 	readKey, restoreInput, err := globeInputMode()
 	if err != nil {
@@ -54,9 +56,6 @@ func runMITRE(args []string) error {
 	}
 	defer restoreInput()
 
-	interrupt := make(chan os.Signal, 1)
-	signal.Notify(interrupt, os.Interrupt)
-	defer signal.Stop(interrupt)
 	fmt.Print("\x1b[?1049h\x1b[?25l\x1b[?1000h\x1b[?1006h")
 	defer fmt.Print("\x1b[?1006l\x1b[?1000l\x1b[?25h\x1b[?1049l")
 

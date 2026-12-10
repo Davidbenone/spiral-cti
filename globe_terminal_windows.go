@@ -9,18 +9,15 @@ import (
 	"unsafe"
 )
 
+func globeConsoleWindow() (windows.SmallRect, error) {
+	var info windows.ConsoleScreenBufferInfo
+	err := windows.GetConsoleScreenBufferInfo(windows.Handle(os.Stdout.Fd()), &info)
+	return info.Window, err
+}
+
 func globeTerminalSize() (int, int, bool) {
-	var mode uint32
-	if syscall.GetConsoleMode(syscall.Handle(os.Stdout.Fd()), &mode) != nil {
-		return 0, 0, false
-	}
-	var b struct {
-		SizeX, SizeY, CursorX, CursorY       int16
-		Attr                                 uint16
-		Left, Top, Right, Bottom, MaxX, MaxY int16
-	}
-	r, _, _ := syscall.NewLazyDLL("kernel32.dll").NewProc("GetConsoleScreenBufferInfo").Call(os.Stdout.Fd(), uintptr(unsafe.Pointer(&b)))
-	return int(b.Right - b.Left + 1), int(b.Bottom - b.Top + 1), r != 0
+	window, err := globeConsoleWindow()
+	return int(window.Right) - int(window.Left) + 1, int(window.Bottom) - int(window.Top) + 1, err == nil
 }
 
 func globeOutputMode() (func(), error) {
@@ -88,7 +85,13 @@ func globeInputMode() (func() (string, error), func(), error) {
 				prefix = '^'
 			}
 			leftDown = left
-			return fmt.Sprintf("%c%d,%d", prefix, x+1, y+1), nil
+			// Mouse records use screen-buffer coordinates; the view starts at
+			// the visible console window, which can be scrolled.
+			window, err := globeConsoleWindow()
+			if err != nil {
+				return "", nil
+			}
+			return fmt.Sprintf("%c%d,%d", prefix, x-int(window.Left)+1, y-int(window.Top)+1), nil
 		}
 		if count == 1 && record.kind == keyEvent && record.keyDown != 0 {
 			switch record.virtualKey {

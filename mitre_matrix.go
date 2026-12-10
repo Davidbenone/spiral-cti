@@ -12,6 +12,7 @@ type mitreMatrix struct {
 	column, row           int
 	firstColumn, firstRow int
 	columns, rows, cell   int
+	width, childTop       int
 	detail                string
 	parent                string
 	child, firstChild     int
@@ -20,8 +21,10 @@ type mitreMatrix struct {
 func (m *mitreMatrix) render(width, height int) string {
 	width, height = max(1, width), max(1, height)
 	if width < 24 || height < 7 {
+		m.width = 0
 		return fitMITRE("Resize terminal or press q", width)
 	}
+	m.width = width
 	if m.detail != "" {
 		return m.renderDetail(width, height)
 	}
@@ -71,9 +74,6 @@ func (m *mitreMatrix) render(width, height int) string {
 
 func (m *mitreMatrix) renderDetail(width, height int) string {
 	technique := m.catalog.Techniques[m.detail]
-	m.rows = max(1, height-5)
-	m.firstChild = max(0, min(m.firstChild, m.child))
-	m.firstChild = max(m.firstChild, m.child-m.rows+1)
 	var tactics []string
 	for _, tactic := range m.catalog.Tactics {
 		for _, id := range technique.Tactics {
@@ -82,15 +82,33 @@ func (m *mitreMatrix) renderDetail(width, height int) string {
 			}
 		}
 	}
-	lines := []string{
-		"MITRE ATT&CK / TECHNIQUE",
-		m.detail + "  " + technique.Name,
-		"Tactics: " + strings.Join(tactics, ", "),
-		mitre.URL(m.detail),
-		"Esc: back   q: exit",
+	lines := []string{"MITRE ATT&CK / TECHNIQUE"}
+	// Keep room for the controls and a sub-technique on short screens.
+	headerLimit := height - 2
+	name := m.detail + "  " + technique.Name
+	if len(name) <= width {
+		lines = append(lines, name)
+	} else {
+		lines = append(lines, m.detail)
+		lines = appendMITREWrapped(lines, technique.Name, width, headerLimit)
 	}
+	if len(lines) < headerLimit {
+		lines = append(lines, "Tactics: "+strings.Join(tactics, ", "))
+	}
+	url := mitre.URL(m.detail)
+	if len(lines)+(len(url)+width-1)/width <= headerLimit {
+		lines = appendMITREWrapped(lines, url, width, headerLimit)
+	}
+	controls := "Esc: back   q: exit"
 	if len(technique.Children) > 0 {
-		lines[4] = "Arrows/Enter or click  Esc/q"
+		controls = "Enter/click   Esc/q"
+	}
+	lines = append(lines, controls)
+	m.childTop = len(lines) + 1
+	m.rows = height - len(lines)
+	if len(technique.Children) > 0 {
+		m.firstChild = max(0, min(m.firstChild, m.child))
+		m.firstChild = max(m.firstChild, m.child-m.rows+1)
 	}
 	for i := m.firstChild; i < min(len(technique.Children), m.firstChild+m.rows); i++ {
 		id := technique.Children[i]
@@ -130,7 +148,7 @@ func (m *mitreMatrix) input(key string) bool {
 		m.detail = m.catalog.Tactics[m.column].Techniques[m.row]
 	}
 	var x, y int
-	if n, _ := fmt.Sscanf(key, "!%d,%d", &x, &y); n == 2 && m.cell > 0 && x > 0 && y >= 4 {
+	if n, _ := fmt.Sscanf(key, "!%d,%d", &x, &y); n == 2 && x > 0 && x <= m.width && y >= 4 {
 		column := (x - 1) / m.cell
 		if column < m.columns {
 			column += m.firstColumn
@@ -149,7 +167,9 @@ func (m *mitreMatrix) input(key string) bool {
 func (m *mitreMatrix) detailInput(key string) {
 	if key == "esc" {
 		m.detail, m.parent = m.parent, ""
-		m.child, m.firstChild = 0, 0
+		if m.detail == "" {
+			m.child, m.firstChild = 0, 0
+		}
 		return
 	}
 	children := m.catalog.Techniques[m.detail].Children
@@ -164,25 +184,41 @@ func (m *mitreMatrix) detailInput(key string) {
 		m.child = min(len(children)-1, m.child+1)
 	case "\r", "\n":
 		m.parent, m.detail = m.detail, children[m.child]
-		m.child, m.firstChild = 0, 0
 	default:
-		if n, _ := fmt.Sscanf(key, "!%d,%d", &x, &y); n == 2 && x > 0 && y >= 6 && y < 6+m.rows {
-			if child := m.firstChild + y - 6; child < len(children) {
+		if n, _ := fmt.Sscanf(key, "!%d,%d", &x, &y); n == 2 && x > 0 && x <= m.width && y >= m.childTop && y < m.childTop+m.rows {
+			if child := m.firstChild + y - m.childTop; child < len(children) {
+				m.child = child
 				m.parent, m.detail = m.detail, children[child]
-				m.child, m.firstChild = 0, 0
 			}
 		}
 	}
 }
 
-func fitMITRE(text string, width int) string {
+func appendMITREWrapped(lines []string, text string, width, limit int) []string {
+	text = asciiMITRE(text)
+	for len(text) > width && len(lines)+1 < limit {
+		end := strings.LastIndexByte(text[:width+1], ' ')
+		if end <= 0 {
+			end = width
+		}
+		lines = append(lines, text[:end])
+		text = strings.TrimLeft(text[end:], " ")
+	}
+	return append(lines, fitMITRE(text, width))
+}
+
+func asciiMITRE(text string) string {
 	// Normalize catalog text before writing it to a terminal.
-	text = strings.Map(func(r rune) rune {
+	return strings.Map(func(r rune) rune {
 		if r < 32 || r > 126 {
 			return '?'
 		}
 		return r
 	}, text)
+}
+
+func fitMITRE(text string, width int) string {
+	text = asciiMITRE(text)
 	if len(text) > width {
 		if width > 3 {
 			return text[:width-3] + "..."
