@@ -13,7 +13,8 @@ Criado por @davidb3
 | v0.8.1 — SOC Analytics | Implementado |
 | v0.9.0 — Aurora Rules | Implementado — Preview de Sigma e YARA offline no Research |
 | v0.9.1 — Research | Implementado — Remoção de investigações com confirmação |
-| v0.9.2 — Tradução offline | Versão atual — Download opcional do modelo com progresso |
+| v0.9.2 — Tradução offline | Download opcional do modelo com progresso |
+| v0.9.3 — Modelos de análise | Matriz MITRE ATT&CK, Cyber Kill Chain e Diamond Model em Research |
 | Aurora Rules — Artificial Intelligence | Planeado |
 | Fase seguinte — Raspberry Pi Collector | Planeado |
 | Fase seguinte — Private Intelligence API | Planeado |

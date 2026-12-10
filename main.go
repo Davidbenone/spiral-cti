@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	version           = "0.9.2"
+	version           = "0.9.3"
 	creator           = "@davidb3"
 	animationDuration = 1500 * time.Millisecond
 	rotationDuration  = 1 * time.Second
