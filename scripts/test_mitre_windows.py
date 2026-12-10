@@ -87,6 +87,9 @@ def test_research(executable, workspace):
         "kill diamond",
         "research models 1 set chain delivery confirmed Message preserved",
         "research models 1 set diamond infrastructure suspected Domain recorded",
+        "kill chain 1",
+        "diamond 1",
+        "kill diamond 1",
         "research models 1",
         "quit",
     ))
@@ -94,11 +97,14 @@ def test_research(executable, workspace):
         [str(executable), "--no-animation"], cwd=workspace, input=commands + "\n",
         capture_output=True, encoding="utf-8", timeout=30, check=True,
     )
-    for expected in ("confirmed Spearphishing Voice", "[Infrastructure]",
+    for expected in ("confirmed Spearphishing Voice", "[ Infrastructure ]",
                      "Actions on Objectives", "SPIRAL / RESEARCH / MODELS",
                      "Evidence: Message preserved", "Evidence: Domain recorded"):
         if expected not in result.stdout:
             raise AssertionError(f"Missing {expected!r}: {result.stdout}")
+    for expected in ("Evidence: Message preserved", "Evidence: Domain recorded"):
+        if result.stdout.count(expected) != 3:
+            raise AssertionError(f"Expected {expected!r} in the direct, combined and Research views")
     result = subprocess.run(
         [str(executable), "--no-animation"], cwd=workspace,
         input="research models 1\nquit\n", capture_output=True,

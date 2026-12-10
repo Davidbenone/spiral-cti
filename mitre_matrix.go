@@ -32,6 +32,10 @@ func (m *mitreMatrix) render(width, height int) string {
 	m.columns = min(len(m.catalog.Tactics), max(1, width/28))
 	m.cell = width / m.columns
 	m.rows = height - 5
+	showSelection := height >= 9
+	if showSelection {
+		m.rows -= 2
+	}
 	m.firstColumn = max(0, min(m.firstColumn, m.column))
 	m.firstColumn = max(m.firstColumn, m.column-m.columns+1)
 	m.firstColumn = min(m.firstColumn, len(m.catalog.Tactics)-m.columns)
@@ -47,9 +51,13 @@ func (m *mitreMatrix) render(width, height int) string {
 		if i == m.column {
 			prefix = "* "
 		}
-		fmt.Fprintf(&b, "%-*s", m.cell, fitMITRE(prefix+m.catalog.Tactics[i].Name, m.cell-1))
+		fmt.Fprintf(&b, "%-*s", m.cell-1, fitMITRE(prefix+m.catalog.Tactics[i].Name, m.cell-1))
+		if i+1 < m.firstColumn+m.columns {
+			b.WriteByte('|')
+		}
 	}
-	b.WriteString("\r\n" + strings.Repeat("-", min(width, m.cell*m.columns)) + "\r\n")
+	divider := strings.Repeat(strings.Repeat("-", m.cell-1)+"+", m.columns)
+	b.WriteString("\r\n" + strings.TrimSuffix(divider, "+") + "\r\n")
 	for y := 0; y < m.rows; y++ {
 		if y > 0 {
 			b.WriteString("\r\n")
@@ -66,8 +74,21 @@ func (m *mitreMatrix) render(width, height int) string {
 				id := ids[row]
 				label = fitMITRE(prefix+id+" "+m.catalog.Techniques[id].Name, m.cell-1)
 			}
-			fmt.Fprintf(&b, "%-*s", m.cell, label)
+			fmt.Fprintf(&b, "%-*s", m.cell-1, label)
+			if i+1 < m.firstColumn+m.columns {
+				b.WriteByte('|')
+			}
 		}
+	}
+	if showSelection {
+		tactic := m.catalog.Tactics[m.column]
+		id := tactic.Techniques[m.row]
+		name := m.catalog.Techniques[id].Name
+		lines := appendMITREWrapped(nil, id+"  "+name, width, 2)
+		if len(lines) == 1 {
+			lines = append(lines, fitMITRE(fmt.Sprintf("%s  [%d/%d]", tactic.Name, m.row+1, len(tactic.Techniques)), width))
+		}
+		b.WriteString("\r\n" + strings.Join(lines, "\r\n"))
 	}
 	return b.String()
 }

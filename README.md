@@ -31,9 +31,9 @@ The compact catalog is generated from the [MITRE Enterprise ATT&CK STIX data](ht
 
 ## Cyber Kill Chain and Diamond Model
 
-Type `kill chain` to see the seven phases in ASCII or `diamond` to see the four Diamond Model fields. Use `kill diamond` for both references.
+Type `kill chain` to see the seven phases in ASCII or `diamond` to see the four Diamond Model fields. Use `kill diamond` for both references. The matrix shows the selected ATT&CK technique below its columns for easier reading.
 
-Run `research models 3` for a summary of the phases, fields and ATT&CK techniques recorded in investigation 3. You can add a phase or field with an analyst assessment and a note.
+Use `kill chain 3` or `diamond 3` to see the notes you recorded for that model in investigation 3. Run `research models 3` or `kill diamond 3` for a summary of the phases, fields and ATT&CK techniques recorded in investigation 3. You can add a phase or field with an analyst assessment and a note.
 
 ```text
 research models 3 set chain delivery confirmed Message preserved in evidence
@@ -41,7 +41,7 @@ research models 3 set diamond infrastructure suspected Domain recorded in the me
 research models 3 remove diamond infrastructure
 ```
 
-Use the field keys shown by `kill chain` and `diamond`. Fields without notes appear as unknown. These are case-level notes you enter and keep locally in Spiral. ATT&CK entries come from `research attack`.
+Use lowercase field keys with hyphens for multiword phases, such as `command-and-control`. Fields without notes appear as unknown. These are case-level notes you enter and keep locally in Spiral. ATT&CK entries come from `research attack`.
 
 References include the [Lockheed Martin Cyber Kill Chain](https://www.lockheedmartin.com/en-us/capabilities/cyber/cyber-kill-chain.html) and [The Diamond Model of Intrusion Analysis](https://www.activeresponse.org/wp-content/uploads/2013/07/diamond.pdf).
 

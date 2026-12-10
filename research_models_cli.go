@@ -11,30 +11,100 @@ import (
 	"spiral/internal/mitre"
 )
 
-func printKillChain(w io.Writer) {
-	fmt.Fprintln(w, "CYBER KILL CHAIN")
-	for i, field := range intelligence.ResearchModelFields("chain") {
-		if i > 0 {
-			fmt.Fprintln(w, "      |\n      v")
-		}
-		fmt.Fprintf(w, "  %d. %-22s  %s\n", i+1, field.Label, field.Key)
+const diamondDiagram = `                     [ Adversary ]
+                      /         \
+                     /           \
+        [ Capability ]         [ Infrastructure ]
+                     \           /
+                      \         /
+                      [ Victim ]`
+
+func runModelView(model string, args []string) error {
+	if len(args) > 1 {
+		return fmt.Errorf("usage: kill chain [ID], diamond [ID], or kill diamond [ID]")
 	}
-	fmt.Fprintln(w, "\nSource: Lockheed Martin Cyber Kill Chain framework.")
+	if len(args) == 1 {
+		id, err := researchModelID(args[0])
+		if err != nil {
+			return err
+		}
+		if model == "both" {
+			return printResearchModels(os.Stdout, id)
+		}
+		title, entries, err := intelligence.ResearchModels(intelDB, id)
+		if err != nil {
+			return err
+		}
+		printModelCaseHeader(os.Stdout, id, title)
+		printModelSection(os.Stdout, model, entries, true)
+		return nil
+	}
+
+	fmt.Println("SPIRAL / THREAT MODELS")
+	if model == "both" {
+		printModelSection(os.Stdout, "chain", nil, false)
+		printModelSection(os.Stdout, "diamond", nil, false)
+		fmt.Println("\nOpen a case with kill diamond ID.")
+	} else {
+		printModelSection(os.Stdout, model, nil, false)
+		command := "diamond"
+		if model == "chain" {
+			command = "kill chain"
+		}
+		fmt.Printf("\nOpen a case with %s ID.\n", command)
+	}
+	return nil
 }
 
-func printDiamond(w io.Writer) {
-	fmt.Fprintln(w, `DIAMOND MODEL OF INTRUSION ANALYSIS
+func printModelSection(w io.Writer, model string, entries []intelligence.ResearchModelNote, showCase bool) {
+	fields := intelligence.ResearchModelFields(model)
+	if model == "chain" {
+		fmt.Fprintln(w, "\nCYBER KILL CHAIN\n--------------------------------------------")
+	} else {
+		fmt.Fprintln(w, "\nDIAMOND MODEL\n--------------------------------------------")
+		fmt.Fprintln(w, diamondDiagram)
+		fmt.Fprintln(w)
+	}
+	if !showCase {
+		if model == "chain" {
+			for i, field := range fields {
+				fmt.Fprintf(w, "  %d. %s\n", i+1, field.Label)
+			}
+			fmt.Fprintln(w, "\nUse lowercase field keys with hyphens, e.g. command-and-control.\nFramework by Lockheed Martin.")
+		} else {
+			fmt.Fprintln(w, "Model by Sergio Caltagirone, Andrew Pendergast and Christopher Betz.")
+		}
+		return
+	}
 
-                     [Adversary]
-                    /           \
-          [Capability]     [Infrastructure]
-                    \           /
-                      [Victim]
+	notes := make(map[string]intelligence.ResearchModelNote)
+	for _, entry := range entries {
+		if entry.Model == model {
+			notes[entry.Field] = entry
+		}
+	}
+	fmt.Fprintf(w, "  %-22s  %s\n", "Assessment area", "Status")
+	fmt.Fprintln(w, "  ----------------------------------------")
+	for _, field := range fields {
+		note, ok := notes[field.Key]
+		if !ok {
+			fmt.Fprintf(w, "  %-22s  %s\n", field.Label, "unknown")
+			continue
+		}
+		fmt.Fprintf(w, "  %-22s  %s\n    Evidence: %s\n", field.Label, note.Status, note.Note)
+	}
+}
 
-  Fields: adversary, capability, infrastructure, victim
-  Record evidence for each field you can assess.
+func printModelCaseHeader(w io.Writer, id int64, title string) {
+	fmt.Fprintf(w, "SPIRAL / RESEARCH / MODELS\nInvestigation %d  %s\n", id, strconv.QuoteToGraphic(title))
+}
 
-Source: Sergio Caltagirone, Andrew Pendergast and Christopher Betz.`)
+func researchModelID(value string) (int64, error) {
+	id, err := strconv.ParseInt(value, 10, 64)
+	if err != nil || id < 1 {
+		return 0, fmt.Errorf("invalid investigation ID %q", value)
+	}
+	return id, nil
 }
 
 const researchModelsUsage = "research models ID [set MODEL FIELD STATUS NOTE | remove MODEL FIELD]"
@@ -44,9 +114,9 @@ func runResearchModels(value string) error {
 	if len(fields) == 0 {
 		return fmt.Errorf("usage: %s", researchModelsUsage)
 	}
-	id, err := strconv.ParseInt(fields[0], 10, 64)
-	if err != nil || id < 1 {
-		return fmt.Errorf("invalid investigation ID %q", fields[0])
+	id, err := researchModelID(fields[0])
+	if err != nil {
+		return err
 	}
 	if len(fields) == 1 {
 		return printResearchModels(os.Stdout, id)
@@ -86,27 +156,9 @@ func printResearchModels(w io.Writer, id int64) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(w, "SPIRAL / RESEARCH / MODELS\nInvestigation %d  %s\n", id, strconv.QuoteToGraphic(title))
-	for _, model := range []struct{ key, title string }{
-		{"chain", "CYBER KILL CHAIN"},
-		{"diamond", "DIAMOND MODEL"},
-	} {
-		fmt.Fprintln(w, "\n"+model.title)
-		notes := make(map[string]intelligence.ResearchModelNote)
-		for _, entry := range entries {
-			if entry.Model == model.key {
-				notes[entry.Field] = entry
-			}
-		}
-		for _, field := range intelligence.ResearchModelFields(model.key) {
-			note, ok := notes[field.Key]
-			if !ok {
-				fmt.Fprintf(w, "  %-22s unknown\n", field.Label)
-				continue
-			}
-			fmt.Fprintf(w, "  %-22s %s\n    Evidence: %s\n", field.Label, note.Status, note.Note)
-		}
-	}
+	printModelCaseHeader(w, id, title)
+	printModelSection(w, "chain", entries, true)
+	printModelSection(w, "diamond", entries, true)
 	fmt.Fprintln(w, "\nMITRE ATT&CK")
 	linked := false
 	for _, entry := range entries {
