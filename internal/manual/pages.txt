@@ -164,7 +164,7 @@ MITRE|mitre license|mitre --license|Show MITRE attribution and data license|mitr
 RESEARCH|research attack|research attack ID [set TECHNIQUE STATUS NOTE or remove TECHNIQUE]|List or maintain case technique assessments. Set status to suspected or confirmed and include an evidence note|research attack 3|Local database|None
 MODELS|kill chain|kill chain [ID [edit]]|Show the seven phases, read case notes or open the guided editor|kill chain 3|Local database read if ID is provided|None
 MODELS|diamond|diamond [ID [edit]]|Show the diagram, read case notes or open the guided editor|diamond 3|Local database read if ID is provided|None
-MODELS|kill diamond|kill diamond [ID [edit]]|Show both references or case views. Use edit to draft notes for both models and save them together|kill diamond 3|Local database read if ID is provided|None
+MODELS|kill diamond|kill diamond [ID [edit]]|Show both references or case views. Use edit to draft notes for both models and save them together. In the editor, suggest stages candidate notes from Research|kill diamond 3|Local database read if ID is provided|None
 RESEARCH|research models|research models ID|Show case annotations across Cyber Kill Chain, Diamond Model and MITRE ATT&CK|research models 3|Local database read|None
 RESEARCH|research models set|research models ID set MODEL FIELD STATUS NOTE|Use chain or diamond, then a field key, a suspected or confirmed assessment and an evidence note|research models 3 set chain delivery confirmed Message preserved in evidence|Local database write|None
 RESEARCH|research models remove|research models ID remove MODEL FIELD|Remove a manual annotation from the case|research models 3 remove diamond infrastructure|Local database write|None

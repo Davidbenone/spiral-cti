@@ -41,6 +41,7 @@ func editResearchModels(w io.Writer, input *bufio.Scanner, id int64, model strin
 
 	printModelCaseHeader(w, id, title)
 	fmt.Fprintln(w, "\nEDIT ASSESSMENTS")
+	fmt.Fprintln(w, "Type suggest to prepare drafts from Research.")
 	for {
 		fmt.Fprintln(w)
 		for index, field := range fields {
@@ -64,6 +65,28 @@ func editResearchModels(w io.Writer, input *bufio.Scanner, id int64, model strin
 		case "cancel":
 			fmt.Fprintln(w, "Edit cancelled.")
 			return nil
+		case "suggest":
+			suggestions, err := availableModelSuggestions(id, model, entries)
+			if err != nil {
+				fmt.Fprintln(w, "[!] Could not suggest notes:", err)
+				continue
+			}
+			count := 0
+			for _, suggestion := range suggestions {
+				key := suggestion.Model + "/" + suggestion.Field
+				if _, exists := draft[key]; exists {
+					continue
+				}
+				draft[key] = suggestion
+				count++
+				fmt.Fprintf(w, "Draft %s: %s\n", key, suggestion.Note)
+			}
+			if count == 0 {
+				fmt.Fprintln(w, "No new suggestions for the empty fields.")
+			} else {
+				fmt.Fprintf(w, "Prepared %d draft(s). Review the notes and type save when ready.\n", count)
+			}
+			continue
 		case "save":
 			if len(draft) == 0 {
 				fmt.Fprintln(w, "No changes to save.")

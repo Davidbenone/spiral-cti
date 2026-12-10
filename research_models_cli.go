@@ -40,7 +40,7 @@ func runModelView(model string, args []string) error {
 		}
 		printModelCaseHeader(os.Stdout, id, title)
 		printModelSection(os.Stdout, model, entries, true)
-		return nil
+		return printAvailableModelSuggestions(os.Stdout, id, model, entries)
 	}
 
 	fmt.Println("SPIRAL / THREAT MODELS")
@@ -178,5 +178,45 @@ func printResearchModels(w io.Writer, id int64) error {
 	if !linked {
 		fmt.Fprintln(w, "  No ATT&CK techniques recorded.")
 	}
+	return printAvailableModelSuggestions(w, id, "both", entries)
+}
+
+func printAvailableModelSuggestions(w io.Writer, id int64, model string, notes []intelligence.ResearchModelNote) error {
+	suggestions, err := availableModelSuggestions(id, model, notes)
+	if err != nil {
+		return err
+	}
+	if len(suggestions) == 0 {
+		return nil
+	}
+	fmt.Fprintln(w, "\nRESEARCH SUGGESTIONS / FOR REVIEW")
+	for _, suggestion := range suggestions {
+		fmt.Fprintf(w, "  %s/%s  %s\n    %s\n", suggestion.Model, suggestion.Field, suggestion.Status, suggestion.Note)
+	}
+	command := "kill diamond"
+	if model == "chain" {
+		command = "kill chain"
+	} else if model == "diamond" {
+		command = "diamond"
+	}
+	fmt.Fprintf(w, "\nOpen %s %d edit, type suggest to stage the drafts, then review and save.\n", command, id)
 	return nil
+}
+
+func availableModelSuggestions(id int64, model string, notes []intelligence.ResearchModelNote) ([]intelligence.ResearchModelNote, error) {
+	suggestions, err := intelligence.SuggestResearchModelNotes(intelDB, id)
+	if err != nil {
+		return nil, err
+	}
+	known := make(map[string]bool)
+	for _, entry := range notes {
+		known[entry.Model+"/"+entry.Field] = true
+	}
+	var available []intelligence.ResearchModelNote
+	for _, suggestion := range suggestions {
+		if (model == "both" || model == suggestion.Model) && !known[suggestion.Model+"/"+suggestion.Field] {
+			available = append(available, suggestion)
+		}
+	}
+	return available, nil
 }

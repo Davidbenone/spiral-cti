@@ -43,6 +43,8 @@ research models 3 remove diamond infrastructure
 
 To edit interactively, run `kill chain 3 edit`, `diamond 3 edit` or `kill diamond 3 edit`. Choose a number or enter a field key such as `delivery`. In the field prompts, Enter keeps the current value. You can also enter a whole edit on one line, for example `diamond/infrastructure suspected Domain recorded in the message`. Type `save` to apply the draft or `cancel` to discard it.
 
+When suitable evidence is already in Research, the case views show suggestions for empty fields. Delivery suggestions use explicit SMS receipt in the case report or a recorded ATT&CK phishing technique. Infrastructure suggestions use approved indicators whose latest case assessment is suspicious or malicious. In the editor, type `suggest` to prepare these drafts, review them and type `save` to keep them locally.
+
 Use lowercase field keys with hyphens for multiword phases, such as `command-and-control`. Fields without notes appear as unknown. These are case-level notes you enter and keep locally in Spiral. ATT&CK entries come from `research attack`.
 
 References include the [Lockheed Martin Cyber Kill Chain](https://www.lockheedmartin.com/en-us/capabilities/cyber/cyber-kill-chain.html) and [The Diamond Model of Intrusion Analysis](https://www.activeresponse.org/wp-content/uploads/2013/07/diamond.pdf).

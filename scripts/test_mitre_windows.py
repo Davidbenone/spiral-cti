@@ -125,6 +125,18 @@ def test_research(executable, workspace):
         raise AssertionError(editor.stdout)
     print("Windows: model notes persisted after restart; guided edits saved together or cancelled.")
 
+    Path(workspace, "sms-case.txt").write_text("Received an SMS in this synthetic case.\n", encoding="utf-8")
+    suggestions = subprocess.run(
+        [str(executable), "--no-animation"], cwd=workspace,
+        input="research import sms-case.txt\nkill chain 2\nkill chain 2 edit\nsuggest\ncancel\nkill chain 2 edit\nsuggest\nsave\nkill chain 2\nquit\n",
+        capture_output=True, encoding="utf-8", timeout=30, check=True,
+    )
+    for expected in ("RESEARCH SUGGESTIONS / FOR REVIEW", "Prepared 1 draft(s)",
+                     "Edit cancelled.", "Saved 1 assessment(s)", "Evidence: Research report records receipt of an SMS"):
+        if expected not in suggestions.stdout:
+            raise AssertionError(f"Missing {expected!r}: {suggestions.stdout}")
+    print("Windows: Research suggestions can be reviewed and staged before saving.")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
