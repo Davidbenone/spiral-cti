@@ -53,8 +53,11 @@ func globeInputMode() (func() (string, error), func(), error) {
 	leftDown := false
 	return func() (string, error) {
 		event, err := windows.WaitForSingleObject(handle, 80)
-		if err != nil || event == uint32(windows.WAIT_TIMEOUT) {
+		if err != nil {
 			return "", err
+		}
+		if event == uint32(windows.WAIT_TIMEOUT) {
+			return decode.feed(0), nil
 		}
 		// INPUT_RECORD has a 16-byte, DWORD-aligned event union.
 		var record struct {
@@ -87,8 +90,22 @@ func globeInputMode() (func() (string, error), func(), error) {
 			leftDown = left
 			return fmt.Sprintf("%c%d,%d", prefix, x+1, y+1), nil
 		}
-		if count == 1 && record.kind == keyEvent && record.keyDown != 0 && record.character < 128 {
-			return decode.feed(byte(record.character)), nil
+		if count == 1 && record.kind == keyEvent && record.keyDown != 0 {
+			switch record.virtualKey {
+			case 0x1B:
+				return "esc", nil
+			case 0x25:
+				return "left", nil
+			case 0x26:
+				return "up", nil
+			case 0x27:
+				return "right", nil
+			case 0x28:
+				return "down", nil
+			}
+			if record.character < 128 {
+				return decode.feed(byte(record.character)), nil
+			}
 		}
 		return "", nil
 	}, func() { _ = windows.SetConsoleMode(handle, mode) }, nil

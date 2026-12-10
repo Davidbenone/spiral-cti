@@ -19,6 +19,14 @@ Prebuilt packages and their OpenPGP signatures are available on the [v0.9.2 rele
 
 The **Windows Portable** build is for running Spiral without installing it. Download the portable ZIP from the release page, extract it, and run Spiral from the extracted folder. You can also copy the extracted folder to a USB drive and run Spiral directly from it on Windows.
 
+## MITRE ATT&CK
+
+Type `mitre` inside Spiral to browse the offline ATT&CK Enterprise v20.1 matrix. Use the arrow keys or WASD to move, Enter or a click to open a technique, and Esc to go back. Type `mitre T1566.004` to look up a technique directly, or `mitre --plain` to print the matrix.
+
+Use `research attack 3` to list the techniques for investigation 3. Record an analyst assessment with `research attack 3 set T1566.004 suspected Evidence note`, using `confirmed` when the evidence supports it. The assessments are stored in the local case database.
+
+The compact catalog is generated from the [MITRE Enterprise ATT&CK STIX data](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-20.1.json) with `python3 scripts/build_attack_catalog.py enterprise-attack-20.1.json`. The [MITRE data license](third-party/MITRE-ATTACK-LICENSE.txt) is also available inside Spiral with `mitre --license`.
+
 ## Screenshots
 
 The Research and Aurora Rules screenshots show examples from my own investigations. In Spiral, you build your own investigations with the findings and indicators you collect.

@@ -41,7 +41,7 @@ func DeleteResearch(db *sql.DB, id int64, confirm func(title string) bool) (bool
 	// Some history tables are only created the first time their feature is used.
 	for _, table := range []string{
 		"evidence", "evidence_detach_log", "research_indicators", "research_assessment_log",
-		"research_review_log", "research_revisions", "research_metadata",
+		"research_review_log", "research_revisions", "research_attack", "research_metadata",
 	} {
 		var exists bool
 		err := tx.QueryRow("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?)", table).Scan(&exists)

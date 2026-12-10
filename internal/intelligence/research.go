@@ -61,6 +61,14 @@ func InitializeResearch(db *sql.DB) error {
 				REFERENCES indicators(id)
 		);
 
+		CREATE TABLE IF NOT EXISTS research_attack (
+			research_id INTEGER NOT NULL REFERENCES research(id) ON DELETE CASCADE,
+			technique_id TEXT NOT NULL,
+			status TEXT NOT NULL CHECK(status IN ('suspected', 'confirmed')),
+			note TEXT NOT NULL,
+			PRIMARY KEY (research_id, technique_id)
+		);
+
 		CREATE INDEX IF NOT EXISTS idx_research_sha256
 			ON research_metadata(sha256);
 	`)

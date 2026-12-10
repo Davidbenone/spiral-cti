@@ -559,6 +559,12 @@ func runCLI() {
 			}
 			continue
 		}
+		if name, _, _ := strings.Cut(command, " "); name == "mitre" || name == "mittre" {
+			if err := runMITRE(strings.Fields(input)[1:]); err != nil {
+				fmt.Println("[!]", err)
+			}
+			continue
+		}
 		if command == "globe" || strings.HasPrefix(command, "globe ") {
 			if err := runGlobe(intelDB, strings.Fields(input)[1:]); err != nil {
 				fmt.Println("[!]", err)
