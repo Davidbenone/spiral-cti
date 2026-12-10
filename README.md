@@ -27,6 +27,22 @@ Use `research attack 3` to list the techniques for investigation 3. Record an an
 
 The compact catalog is generated from the [MITRE Enterprise ATT&CK STIX data](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-20.1.json) with `python3 scripts/build_attack_catalog.py enterprise-attack-20.1.json`. The [MITRE data license](third-party/MITRE-ATTACK-LICENSE.txt) is also available inside Spiral with `mitre --license`.
 
+## Cyber Kill Chain and Diamond Model
+
+Type `kill chain` to see the seven phases in ASCII or `diamond` to see the four Diamond Model fields. Use `kill diamond` for both references.
+
+Run `research models 3` for a summary of the phases, fields and ATT&CK techniques recorded in investigation 3. You can add a phase or field with an analyst assessment and a note.
+
+```text
+research models 3 set chain delivery confirmed Message preserved in evidence
+research models 3 set diamond infrastructure suspected Domain recorded in the message
+research models 3 remove diamond infrastructure
+```
+
+Use the field keys shown by `kill chain` and `diamond`. Fields without notes appear as unknown. These are case-level notes you enter and keep locally in Spiral. ATT&CK entries come from `research attack`.
+
+References include the [Lockheed Martin Cyber Kill Chain](https://www.lockheedmartin.com/en-us/capabilities/cyber/cyber-kill-chain.html) and [The Diamond Model of Intrusion Analysis](https://www.activeresponse.org/wp-content/uploads/2013/07/diamond.pdf).
+
 ## Screenshots
 
 The Research and Aurora Rules screenshots show examples from my own investigations. In Spiral, you build your own investigations with the findings and indicators you collect.

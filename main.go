@@ -559,6 +559,20 @@ func runCLI() {
 			}
 			continue
 		}
+		switch strings.Join(strings.Fields(command), " ") {
+		case "kill chain":
+			printKillChain(os.Stdout)
+			continue
+		case "diamond":
+			printDiamond(os.Stdout)
+			continue
+		case "kill diamond":
+			printKillChain(os.Stdout)
+			fmt.Println()
+			printDiamond(os.Stdout)
+			fmt.Println("\nUse mitre to browse ATT&CK, or research models ID for a case.")
+			continue
+		}
 		if name, _, _ := strings.Cut(command, " "); name == "mitre" || name == "mittre" {
 			if err := runMITRE(strings.Fields(input)[1:]); err != nil {
 				fmt.Println("[!]", err)

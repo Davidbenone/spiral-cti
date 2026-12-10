@@ -15,7 +15,7 @@ var groups = []struct {
 	{"Threat Intelligence", []module{{"ioc", "Local indicator management."}, {"intel", "Enrichment and correlation."}, {"cve", "Vulnerability intelligence."}, {"rdap", "Registration intelligence."}, {"ransomware", "Ransomware intelligence."}, {"darkweb", "Indexed Dark Web metadata."}, {"news", "Global cybersecurity reports."}}},
 	{"Analytics", []module{{"soc", "Offline CTI timeline, article detail, related coverage, statistics and JSON export."}}},
 	{"Aurora Rules", []module{{"aurora", "Apply Sigma and YARA to investigation evidence and search reports or news for phrases."}}},
-	{"ATT&CK", []module{{"mitre", "Explore the offline MITRE ATT&CK Enterprise matrix."}}},
+	{"Analyst Models", []module{{"mitre", "Explore the offline MITRE ATT&CK Enterprise matrix."}, {"kill chain", "View the Cyber Kill Chain phases."}, {"diamond", "View the Diamond Model of Intrusion Analysis."}}},
 	{"Global Threat Monitor", []module{{"globe", "ASCII globe of cached geographic references."}}},
 	{"Digital Risk Protection", []module{{"drp", "Cached brand, domain and exposure alerts."}}},
 	{"Research", []module{{"research", "Investigation and evidence management."}}},
@@ -48,7 +48,7 @@ func HelpQuery(input string) (string, bool) {
 		}
 		for _, g := range groups {
 			for _, m := range g.modules {
-				if f[0] == m.name && m.name != "globe" && m.name != "mitre" {
+				if f[0] == m.name && m.name != "globe" && m.name != "mitre" && m.name != "diamond" {
 					return m.name, true
 				}
 			}

@@ -33,6 +33,7 @@ func showResearchHelp() {
 	fmt.Println("  research approve <id> --select")
 	fmt.Println("  research overview <id>")
 	fmt.Println("  research attack <id> [set <technique> <status> <note> | remove <technique>]")
+	fmt.Println("  " + researchModelsUsage)
 	fmt.Println("  research correlate <id>")
 	fmt.Println("  research relations <id>")
 	fmt.Println("  research assessments <id>")
@@ -108,6 +109,9 @@ func handleResearch(input string) {
 
 	case "attack":
 		err = runResearchMITRE(value)
+
+	case "models":
+		err = runResearchModels(value)
 
 	case "list":
 		updateSpiral()
