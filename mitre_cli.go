@@ -80,6 +80,12 @@ func runMITRE(args []string) error {
 		if err != nil {
 			return err
 		}
+		if strings.HasPrefix(key, "!") {
+			newWidth, newHeight, _ := globeTerminalSize()
+			if newWidth != width || newHeight != height {
+				continue
+			}
+		}
 		if view.input(key) {
 			return nil
 		}

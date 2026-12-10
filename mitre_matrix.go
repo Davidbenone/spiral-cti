@@ -150,7 +150,7 @@ func (m *mitreMatrix) input(key string) bool {
 	var x, y int
 	if n, _ := fmt.Sscanf(key, "!%d,%d", &x, &y); n == 2 && x > 0 && x <= m.width && y >= 4 {
 		column := (x - 1) / m.cell
-		if column < m.columns {
+		if column < m.columns && x%m.cell != 0 {
 			column += m.firstColumn
 			row := m.firstRow + y - 6
 			ids := m.catalog.Tactics[column].Techniques

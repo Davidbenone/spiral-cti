@@ -43,6 +43,10 @@ func TestMITREClickAfterResize(t *testing.T) {
 		t.Fatalf("a click on the resize message opened %s", m.detail)
 	}
 	m.render(32, 12)
+	m.input("!32,6")
+	if m.detail != "" {
+		t.Fatalf("a click on the column's trailing space opened %s", m.detail)
+	}
 	m.input("!2,6")
 	if m.detail != m.catalog.Tactics[0].Techniques[0] {
 		t.Fatal("click did not open the visible first matrix row")
