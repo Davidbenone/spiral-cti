@@ -32,7 +32,7 @@ func showResearchHelp() {
 	fmt.Println("  research assess <id> [--batch]")
 	fmt.Println("  research approve <id> --select")
 	fmt.Println("  research overview <id>")
-	fmt.Println("  research attack <id> [set <technique> <status> <note> | remove <technique>]")
+	fmt.Println("  " + researchAttackUsage)
 	fmt.Println("  " + researchModelsUsage)
 	fmt.Println("  research correlate <id>")
 	fmt.Println("  research relations <id>")

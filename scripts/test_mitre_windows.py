@@ -49,6 +49,10 @@ def test_terminal(executable, catalog, workspace):
         expect("@intel:~$")
         process.write("mitre\r")
         expect("Tactics 1-3 / 15")
+        process.write("\t")
+        expect("Tactics 1-1 / 15")
+        process.write("\t")
+        expect("Tactics 1-3 / 15")
 
         # Select Initial Access using physical arrow-key escape sequences.
         process.write("\x1b[C\x1b[C")

@@ -53,6 +53,46 @@ func TestMITREClickAfterResize(t *testing.T) {
 	}
 }
 
+func TestMITRECompactMatrixAndFocus(t *testing.T) {
+	m := testMITRE(t)
+	m.input("right")
+	m.input("down")
+	width, height := 112, 80
+	plain := m.render(width, height)
+	wantRows := 0
+	for _, tactic := range m.catalog.Tactics[:m.columns] {
+		wantRows = max(wantRows, len(tactic.Techniques))
+	}
+	if m.rows != wantRows || len(strings.Split(plain, "\r\n")) != wantRows+8 {
+		t.Fatal("matrix did not put the selection directly below the populated rows")
+	}
+	m.styled = true
+	styled := m.render(width, height)
+	stripped := strings.NewReplacer("\x1b[7m", "", "\x1b[0m", "").Replace(styled)
+	if styled == plain || stripped != plain {
+		t.Fatal("highlighting must preserve visible text and alignment")
+	}
+	m.input("\t")
+	frame := m.render(width, height)
+	if m.columns != 1 || m.firstColumn != 1 || m.row != 1 || !strings.Contains(frame, "Tab: matrix") {
+		t.Fatalf("focus view lost the selection:\n%s", frame)
+	}
+	m.input(fmt.Sprintf("!2,%d", 6+m.rows))
+	if m.detail != "" {
+		t.Fatal("click below the technique rows opened a detail")
+	}
+	m.input("!2,7")
+	if m.detail != m.catalog.Tactics[1].Techniques[1] {
+		t.Fatalf("click in focus view opened %q", m.detail)
+	}
+	m.input("esc")
+	m.input("\t")
+	m.render(width, height)
+	if m.columns != 4 || m.column != 1 || m.row != 1 {
+		t.Fatal("returning to the matrix lost the selection")
+	}
+}
+
 func TestMITRETechniqueNameInNarrowTerminal(t *testing.T) {
 	m := testMITRE(t)
 	m.detail = "T1566.004"
@@ -93,6 +133,7 @@ func TestTerminalDecoderEscapeAndKeys(t *testing.T) {
 		{"escape", "\x1b\x00", []string{"esc"}},
 		{"two escapes", "\x1b\x1b\x00", []string{"esc", "esc"}},
 		{"modified arrow", "\x1b[1;5C", []string{"right"}},
+		{"tab", "\t", []string{"\t"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var decoder globeKeyDecoder

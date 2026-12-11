@@ -59,7 +59,7 @@ func runMITRE(args []string) error {
 	fmt.Print("\x1b[?1049h\x1b[?25l\x1b[?1000h\x1b[?1006h")
 	defer fmt.Print("\x1b[?1006l\x1b[?1000l\x1b[?25h\x1b[?1049l")
 
-	view := mitreMatrix{catalog: catalog}
+	view := mitreMatrix{catalog: catalog, styled: os.Getenv("NO_COLOR") == ""}
 	var previous string
 	for {
 		select {
@@ -122,10 +122,12 @@ func printMITRETechnique(w io.Writer, catalog *mitre.Catalog, id string) {
 	}
 }
 
+const researchAttackUsage = "research attack ID [suggest | accept TECHNIQUE | set TECHNIQUE STATUS NOTE | remove TECHNIQUE]"
+
 func runResearchMITRE(value string) error {
 	fields := strings.Fields(value)
 	if len(fields) == 0 {
-		return fmt.Errorf("usage: research attack ID [set TECHNIQUE STATUS NOTE | remove TECHNIQUE]")
+		return fmt.Errorf("usage: %s", researchAttackUsage)
 	}
 	id, err := strconv.ParseInt(fields[0], 10, 64)
 	if err != nil || id < 1 {
@@ -154,6 +156,35 @@ func runResearchMITRE(value string) error {
 		return nil
 	}
 	switch strings.ToLower(fields[1]) {
+	case "suggest":
+		if len(fields) != 2 {
+			return fmt.Errorf("usage: research attack ID suggest")
+		}
+		title, suggestions, err := intelligence.SuggestResearchTechniques(intelDB, id)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("SPIRAL / RESEARCH / ATT&CK SUGGESTIONS\nInvestigation %d  %s\n", id, strconv.QuoteToGraphic(title))
+		if len(suggestions) == 0 {
+			fmt.Println("No new ATT&CK suggestions from the case evidence.")
+			return nil
+		}
+		catalog, err := mitre.Load()
+		if err != nil {
+			return err
+		}
+		for _, suggestion := range suggestions {
+			fmt.Printf("\n%-10s %-9s %s\n  Evidence: %s\n", suggestion.ID, suggestion.Status, catalog.Techniques[suggestion.ID].Name, suggestion.Note)
+			fmt.Printf("  Accept: research attack %d accept %s\n", id, suggestion.ID)
+		}
+	case "accept":
+		if len(fields) != 3 {
+			return fmt.Errorf("usage: research attack ID accept TECHNIQUE")
+		}
+		if err := intelligence.AcceptResearchTechnique(intelDB, id, fields[2]); err != nil {
+			return err
+		}
+		fmt.Printf("Saved %s as suspected for investigation %d.\n", strings.ToUpper(fields[2]), id)
 	case "set":
 		if len(fields) < 5 {
 			return fmt.Errorf("usage: research attack ID set TECHNIQUE suspected|confirmed NOTE")
@@ -171,7 +202,7 @@ func runResearchMITRE(value string) error {
 		}
 		fmt.Printf("Removed %s from investigation %d.\n", strings.ToUpper(fields[2]), id)
 	default:
-		return fmt.Errorf("usage: research attack ID [set TECHNIQUE STATUS NOTE | remove TECHNIQUE]")
+		return fmt.Errorf("usage: %s", researchAttackUsage)
 	}
 	return nil
 }

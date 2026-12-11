@@ -16,6 +16,7 @@ type mitreMatrix struct {
 	detail                string
 	parent                string
 	child, firstChild     int
+	focus, styled         bool
 }
 
 func (m *mitreMatrix) render(width, height int) string {
@@ -30,11 +31,18 @@ func (m *mitreMatrix) render(width, height int) string {
 	}
 
 	m.columns = min(len(m.catalog.Tactics), max(1, width/28))
+	if m.focus {
+		m.columns = 1
+	}
 	m.cell = width / m.columns
 	m.rows = height - 5
 	showSelection := height >= 9
+	footerRows := 2
+	if height >= 10 {
+		footerRows++
+	}
 	if showSelection {
-		m.rows -= 2
+		m.rows -= footerRows
 	}
 	m.firstColumn = max(0, min(m.firstColumn, m.column))
 	m.firstColumn = max(m.firstColumn, m.column-m.columns+1)
@@ -42,17 +50,34 @@ func (m *mitreMatrix) render(width, height int) string {
 	m.firstRow = max(0, min(m.firstRow, m.row))
 	m.firstRow = max(m.firstRow, m.row-m.rows+1)
 
+	visible := m.catalog.Tactics[m.firstColumn : m.firstColumn+m.columns]
+	longest := 0
+	for _, tactic := range visible {
+		longest = max(longest, len(tactic.Techniques))
+	}
+	m.firstRow = min(m.firstRow, max(0, longest-m.rows))
+	m.rows = min(m.rows, longest-m.firstRow)
+
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s\r\n", fitMITRE("MITRE ATT&CK Enterprise v"+m.catalog.Version, width))
 	fmt.Fprintf(&b, "%s\r\n", fitMITRE(fmt.Sprintf("Tactics %d-%d / %d", m.firstColumn+1, m.firstColumn+m.columns, len(m.catalog.Tactics)), width))
-	fmt.Fprintf(&b, "%s\r\n", fitMITRE("Arrows/WASD  Enter/click  Esc/q", width))
-	for i := m.firstColumn; i < m.firstColumn+m.columns; i++ {
+	view := "focus"
+	if m.focus {
+		view = "matrix"
+	}
+	controls := "Tab: " + view + "  Arrows/WASD  Enter/click  Esc/q"
+	if len(controls) > width {
+		controls = "Tab  Move  Open  Esc/q"
+	}
+	fmt.Fprintf(&b, "%s\r\n", controls)
+	for i, tactic := range visible {
+		selected := m.firstColumn+i == m.column
 		prefix := "  "
-		if i == m.column {
+		if selected {
 			prefix = "* "
 		}
-		fmt.Fprintf(&b, "%-*s", m.cell-1, fitMITRE(prefix+m.catalog.Tactics[i].Name, m.cell-1))
-		if i+1 < m.firstColumn+m.columns {
+		b.WriteString(m.matrixCell(prefix+tactic.Name, selected))
+		if i+1 < len(visible) {
 			b.WriteByte('|')
 		}
 	}
@@ -63,20 +88,25 @@ func (m *mitreMatrix) render(width, height int) string {
 			b.WriteString("\r\n")
 		}
 		row := m.firstRow + y
-		for i := m.firstColumn; i < m.firstColumn+m.columns; i++ {
-			ids := m.catalog.Tactics[i].Techniques
+		for i, tactic := range visible {
+			ids := tactic.Techniques
 			label := ""
+			selected := m.firstColumn+i == m.column && row == m.row
 			if row < len(ids) {
 				prefix := "  "
-				if i == m.column && row == m.row {
+				if selected {
 					prefix = "> "
 				}
 				id := ids[row]
-				label = fitMITRE(prefix+id+" "+m.catalog.Techniques[id].Name, m.cell-1)
+				label = prefix + id + " " + m.catalog.Techniques[id].Name
 			}
-			fmt.Fprintf(&b, "%-*s", m.cell-1, label)
-			if i+1 < m.firstColumn+m.columns {
-				b.WriteByte('|')
+			b.WriteString(m.matrixCell(label, selected))
+			if i+1 < len(visible) {
+				if row < len(ids) || row < len(visible[i+1].Techniques) {
+					b.WriteByte('|')
+				} else {
+					b.WriteByte(' ')
+				}
 			}
 		}
 	}
@@ -88,9 +118,21 @@ func (m *mitreMatrix) render(width, height int) string {
 		if len(lines) == 1 {
 			lines = append(lines, fitMITRE(fmt.Sprintf("%s  [%d/%d]", tactic.Name, m.row+1, len(tactic.Techniques)), width))
 		}
+		if footerRows == 3 {
+			b.WriteString("\r\n")
+		}
 		b.WriteString("\r\n" + strings.Join(lines, "\r\n"))
 	}
 	return b.String()
+}
+
+func (m *mitreMatrix) matrixCell(label string, selected bool) string {
+	label = fitMITRE(label, m.cell-1)
+	padding := strings.Repeat(" ", m.cell-1-len(label))
+	if m.styled && selected {
+		label = "\x1b[7m" + label + "\x1b[0m"
+	}
+	return label + padding
 }
 
 func (m *mitreMatrix) renderDetail(width, height int) string {
@@ -155,6 +197,8 @@ func (m *mitreMatrix) input(key string) bool {
 		return false
 	}
 	switch key {
+	case "\t":
+		m.focus = !m.focus
 	case "left", "a":
 		m.column = max(0, m.column-1)
 	case "right", "d":

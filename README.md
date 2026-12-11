@@ -23,9 +23,11 @@ The **Windows Portable** build is for running Spiral without installing it. Down
 
 ## MITRE ATT&CK
 
-Type `mitre` inside Spiral to browse the offline ATT&CK Enterprise v20.1 matrix. Use the arrow keys or WASD to move, Enter or a click to open a technique, and Esc to go back. Type `mitre T1566.004` to look up a technique directly, or `mitre --plain` to print the matrix.
+Type `mitre` inside Spiral to browse the offline ATT&CK Enterprise v20.1 matrix. Use the arrow keys or WASD to move, Tab to toggle a wider view of the selected tactic, Enter or a click to open a technique, and Esc to go back. Type `mitre T1566.004` to look up a technique directly, or `mitre --plain` to print the matrix.
 
 Use `research attack 3` to list the techniques for investigation 3. Record an analyst assessment with `research attack 3 set T1566.004 suspected Evidence note`, using `confirmed` when the evidence supports it. The assessments are stored in the local case database.
+
+Run `research attack 3 suggest` to review offline phishing suggestions based on case evidence. Each draft shows its source. Use the displayed command, such as `research attack 3 accept T1566`, to save it as suspected. Existing analyst assessments are kept. Use `research attack 3` or `kill diamond 3` to see the saved technique.
 
 The compact catalog is generated from the [MITRE Enterprise ATT&CK STIX data](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-20.1.json) with `python3 scripts/build_attack_catalog.py enterprise-attack-20.1.json`. The [MITRE data license](third-party/MITRE-ATTACK-LICENSE.txt) is also available inside Spiral with `mitre --license`.
 

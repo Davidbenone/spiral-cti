@@ -157,11 +157,13 @@ AURORA|aurora about|aurora about|Explain the detection and phrase search command
 AURORA|aurora sigma|aurora sigma ID EVIDENCE-ID RULE-FILE|Evaluate a Sigma rule on attached JSON event evidence|aurora sigma 1 2 rules/example.yml|Read-only|None
 AURORA|aurora yara|aurora yara ID EVIDENCE-ID RULE-FILE|Scan attached file evidence using YARA-X|aurora yara 1 3 rules/example.yar|Read-only|None
 AURORA|aurora generate|aurora generate FORMAT ID [PROFILE]|Print Sigma YAML or YARA source from manually approved Research indicators|aurora generate sigma 1|Read-only|None
-MITRE|mitre|mitre|Browse the ATT&CK Enterprise ASCII matrix with arrow keys or mouse; Enter opens a technique and Esc goes back|mitre|Read-only|None
+MITRE|mitre|mitre|Browse the ATT&CK Enterprise ASCII matrix with arrow keys or mouse. Tab toggles the selected tactic view. Enter opens a technique and Esc goes back|mitre|Read-only|None
 MITRE|mitre lookup|mitre TECHNIQUE-ID|Look up a technique and its official reference|mitre T1566.004|Read-only|None
 MITRE|mitre plain|mitre --plain|Print the ATT&CK matrix without interactive controls|mitre --plain|Read-only|None
 MITRE|mitre license|mitre --license|Show MITRE attribution and data license|mitre --license|Read-only|None
 RESEARCH|research attack|research attack ID [set TECHNIQUE STATUS NOTE or remove TECHNIQUE]|List or maintain case technique assessments. Set status to suspected or confirmed and include an evidence note|research attack 3|Local database|None
+RESEARCH|research attack suggest|research attack ID suggest|Suggest phishing techniques from the case report, confirmed Delivery or current assessments of approved indicators. Review the evidence before accepting|research attack 3 suggest|Read-only|None
+RESEARCH|research attack accept|research attack ID accept TECHNIQUE|Save a current suggestion as suspected with its evidence note. Existing assessments are preserved|research attack 3 accept T1566|Local database|None
 MODELS|kill chain|kill chain [ID [edit]]|Show the seven phases, read case notes or open the guided editor|kill chain 3|Local database read if ID is provided|None
 MODELS|diamond|diamond [ID [edit]]|Show the diagram, read case notes or open the guided editor|diamond 3|Local database read if ID is provided|None
 MODELS|kill diamond|kill diamond [ID [edit]]|Show both references or case views. Use edit to draft notes for both models and save them together. In the editor, suggest stages candidate notes from Research|kill diamond 3|Local database read if ID is provided|None
