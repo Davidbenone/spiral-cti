@@ -4,7 +4,7 @@ Lightweight command-line toolkit for cyber threat intelligence, local investigat
 
 Created by David Lima (@Davidbenone).
 
-Development version 0.9.3 includes MITRE ATT&CK, Cyber Kill Chain and Diamond Model.
+Version 0.9.4 includes MITRE ATT&CK, Cyber Kill Chain and Diamond Model.
 
 ## Build from source
 

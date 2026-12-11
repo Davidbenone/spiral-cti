@@ -21,8 +21,15 @@ func TestResearchAttackSuggestions(t *testing.T) {
 			(3, 'Bank phishing', 'The phishing SMS included a link.'),
 			(4, 'Phone calls', 'Received a phishing phone call.'),
 			(5, 'Phishing training', 'If the phishing SMS contained a link, review it.'),
-			(6, 'Other phishing', '');
-		INSERT INTO indicators VALUES (1,'phone','+15550123456'),(2,'domain','example.test');`)
+			(6, 'Other phishing', ''),
+			(7, 'No phishing found', 'Received an SMS for an appointment.'),
+			(8, 'Message review', 'The phishing SMS included a link? No, it contained only a callback number.'),
+			(9, 'Phone review', 'Received a phishing call was ruled out after verifying the caller.'),
+			(10, 'Caso em português', 'Recebi um SMS de phishing com um link.'),
+			(11, 'Message variant', 'The victim received a phishing SMS which included a link.'),
+			(12, 'Phishing investigation', '');
+		INSERT INTO indicators VALUES (1,'phone','+15550123456'),(2,'domain','example.test'),
+			(3,'url','https://example.test/');`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,15 +39,17 @@ func TestResearchAttackSuggestions(t *testing.T) {
 	if err := InitAssessment(db); err != nil {
 		t.Fatal(err)
 	}
-	_, err = db.Exec(`INSERT INTO research_indicators(research_id,indicator_id) VALUES (2,1),(6,2);
+	_, err = db.Exec(`INSERT INTO research_indicators(research_id,indicator_id) VALUES (2,1),(6,2),(12,3);
 		INSERT INTO research_assessment_log(research_id,indicator_id,assessment,confidence,rationale)
 		VALUES (2,1,'SUSPICIOUS',85,'Callback number seen in a suspected phishing SMS.'),
 		(6,2,'MALICIOUS',95,'Phishing page suspected'),
-		(6,2,'BENIGN',100,'Assessment revised');`)
+		(6,2,'BENIGN',100,'Assessment revised'),
+		(12,3,'SUSPICIOUS',80,'A phishing page was ruled out.');`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i, want := range []string{"T1566", "T1566", "T1566.002", "T1566.004", "", ""} {
+	wantIDs := []string{"T1566", "T1566", "T1566.002", "T1566.004", "", "", "", "", "", "T1566.002", "T1566.002", ""}
+	for i, want := range wantIDs {
 		id := int64(i + 1)
 		_, drafts, err := SuggestResearchTechniques(db, id)
 		if err != nil {
@@ -59,6 +68,9 @@ func TestResearchAttackSuggestions(t *testing.T) {
 	}
 	if err := AcceptResearchTechnique(db, 2, "T1566.004"); err == nil {
 		t.Fatal("accepted a voice technique based on a phone number alone")
+	}
+	if err := AcceptResearchTechnique(db, 8, "T1566.002"); err == nil {
+		t.Fatal("accepted a link suggestion from a question that the report ruled out")
 	}
 	if err := AcceptResearchTechnique(db, 2, "t1566"); err != nil {
 		t.Fatal(err)
